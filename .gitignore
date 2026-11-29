@@ -10,6 +10,10 @@ venv/
 # data and models (too large for git)
 data/*
 !data/.gitkeep
+!data/gold/
+data/gold/*
+!data/gold/gold_labels.csv
+!data/gold/agreement.md
 models/
 *.faiss
 *.bin
