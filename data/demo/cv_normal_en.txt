@@ -1,0 +1,28 @@
+ALEX MORGAN
+Computer Engineering Student (4th year) | Istanbul, Türkiye
+alex.morgan@example.com | +90 555 010 2030 | github.com/alexmorgan-demo
+
+SUMMARY
+Final-year computer engineering student looking for a junior data engineer or data analyst role.
+Comfortable building data pipelines in Python and SQL and turning raw data into dashboards.
+
+EDUCATION
+B.Sc. Computer Engineering, Example University, 2022 - 2026 (expected). GPA 3.31/4.00
+Relevant courses: Database Systems, Data Structures, Machine Learning, Cloud Computing.
+
+EXPERIENCE
+Data Engineering Intern, Example Logistics Ltd. (Jun 2025 - Sep 2025)
+- Built daily ETL jobs in Python (pandas) and Apache Airflow that load shipment data into PostgreSQL.
+- Wrote SQL views for the operations team and a Power BI dashboard used in weekly meetings.
+- Cut a manual Excel report from 3 hours to 10 minutes by automating it.
+
+Teaching Assistant, Database Systems (Feb 2025 - Jun 2025)
+- Prepared SQL lab exercises on joins, indexing and normalisation for 120 students.
+
+PROJECTS
+- Job-ad scraper: Python, BeautifulSoup, Docker; stores 20k postings in PostgreSQL.
+- Movie recommender: scikit-learn, Flask REST API, deployed on AWS EC2.
+
+SKILLS
+Python, SQL, pandas, PySpark (basic), Apache Airflow, PostgreSQL, Docker, Git, Power BI, Excel, AWS (EC2, S3), Linux
+Languages: English (C1), Turkish (native)

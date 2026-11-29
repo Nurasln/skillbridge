@@ -20,3 +20,9 @@ models/
 .idea/
 .DS_Store
 Thumbs.db
+
+# demo CVs for the app (fictional, small): pdf and txt only
+!data/demo/
+data/demo/*
+!data/demo/*.pdf
+!data/demo/*.txt
