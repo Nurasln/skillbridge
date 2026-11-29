@@ -1,0 +1,25 @@
+DENİZ KARACA
+Endüstri Mühendisliği 3. sınıf öğrencisi | Ankara
+deniz.karaca@example.com | 0555 010 20 30 | linkedin.com/in/deniz-karaca-demo
+
+HAKKIMDA
+Veriye dayalı karar almayı seven, iş analizi ve finansal raporlama alanında staj arayan bir öğrenciyim.
+Süreç iyileştirme projelerinde ekip çalışmasına yatkınım.
+
+EĞİTİM
+Endüstri Mühendisliği, Örnek Üniversitesi, 2023 - 2027 (devam ediyor). Not ortalaması 3,05/4,00
+Dersler: Yöneylem Araştırması, İstatistik, Maliyet Muhasebesi, Veritabanı Yönetimi.
+
+DENEYİM
+Finans Stajyeri, Örnek Holding A.Ş. (Temmuz 2025 - Ağustos 2025)
+- Aylık bütçe-gerçekleşen raporlarını Excel'de (pivot tablo, DÜŞEYARA) hazırladım.
+- Satın alma verisini SQL ile çekip tedarikçi bazında maliyet analizi yaptım.
+- Muhasebe ekibine fatura mutabakatında destek oldum.
+
+PROJELER
+- Depo yerleşim optimizasyonu: Python ve doğrusal programlama ile toplama süresini %12 azalttım.
+- Talep tahmini: Kafe satış verisi üzerinde zaman serisi modeli (ARIMA) kurdum.
+
+YETKİNLİKLER
+Excel (ileri), SQL, Python (temel), Power BI, SAP (temel), iş süreci modelleme, raporlama
+Diller: Türkçe (ana dil), İngilizce (B2)
