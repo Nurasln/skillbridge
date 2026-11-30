@@ -50,7 +50,13 @@ The paper shows that search with vectors can work better than BM25 on question a
 - **Year / venue:** 2009, SIGIR 2009, pp. 758–759
 - **Link:** https://doi.org/10.1145/1571941.1572114
 
-The paper introduces Reciprocal Rank Fusion (RRF), a simple way to merge several ranked lists into one list. The merged list is usually better than each single list. In our project, the hybrid method uses RRF to merge the vector ranking and a keyword ranking.
+### Dai and Callan (2019)
+- **Title:** Deeper Text Understanding for IR with Contextual Neural Language Modeling
+- **Authors:** Zhuyun Dai, Jamie Callan
+- **Year / venue:** 2019, SIGIR 2019
+- **Link:** https://doi.org/10.1145/3331184.3331303
+
+The paper uses BERT for document search. BERT can read only a limited number of tokens, so the authors split a long document into overlapping passages and score each passage. The document score is then the score of the first passage, of the best passage, or the sum of all passage scores.
 **How our use differs:** they merge many rankings from different search systems. We merge only two rankings from our own retrievers, and we do not tune RRF.
 
 ## 4. Reranking
@@ -77,4 +83,4 @@ The paper gives CVs and job descriptions to a language model. The model recommen
 
 ## AI usage
 
-Tool: Claude.I got help from Claude with drafting and simplifying the text, and with checking that it fits our project.
+Tool: I got help from Claude with drafting and simplifying the text, and with checking that it fits our project. I opened and checked every source myself.
