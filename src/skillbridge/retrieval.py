@@ -12,13 +12,13 @@ Design:
   Override with the SKILLBRIDGE_EMBED_MODEL environment variable.
 - Embeddings are L2-normalized, so FAISS inner product == cosine similarity.
 - CVs and job posts are long; the model reads at most 256 tokens. Each text is
-  split into overlapping word windows, embedded, and mean-pooled into one vector.
-  Known limitation (measured on eval jobs + gold CVs): 131 of 499 windows exceed
-  256 tokens, so the model drops their tails (3.6% of tokens, 55 of 120 texts).
-  Token-sized windows were tried and did not help on dev (dense Hit@5 0.402 -> 0.353),
-  so the measured setting is kept.
-- The BM25 here keeps English stop words, unlike the bm25 baseline (baselines.py);
-  on the 40 gold CVs their top-10 lists differ for 40/40 CVs. Kept as measured.
+  split into overlapping whole-word windows sized with the model's own tokenizer
+  (<= 254 tokens + [CLS]/[SEP], ~50 tokens overlap), embedded, and mean-pooled into
+  one vector. No window is cut by the model (checked: 0 of 483 on eval jobs + gold CVs).
+- BM25 uses the bm25 baseline's tokenizer (baselines._tokens), so the BM25 inside
+  hybrid is exactly the bm25 baseline (same ranking and scores on all 49 gold CVs).
+- Before this fix (commit 3facf34 results): windows were 180 words, 131/499 exceeded
+  256 tokens, and BM25 kept stop words. Those rows stay in the report as "before".
 - Hybrid = Reciprocal Rank Fusion (Cormack et al., 2009) of BM25 and dense ranks.
   RRF uses only ranks, so the two very different score scales need no tuning.
 - rrf_fuse() and bm25_search() are public so pipeline's "hybrid_fused" can fuse
@@ -28,14 +28,13 @@ Design:
 from __future__ import annotations
 
 import os
-import re
 from dataclasses import dataclass, field
 
 import numpy as np
 
 MODEL_NAME = os.getenv("SKILLBRIDGE_EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-CHUNK_WORDS = 180      # ~235 tokens median; 131/499 windows exceed 256 (see docstring)
-CHUNK_OVERLAP = 40
+CHUNK_TOKENS = 254     # model limit 256 minus [CLS] and [SEP]
+CHUNK_OVERLAP_TOKENS = 50
 RRF_K = 60             # standard constant from Cormack et al. (2009)
 
 _model = None
@@ -50,11 +49,29 @@ def _get_model():
 
 
 def _chunks(text: str) -> list[str]:
+    """Whole-word windows of at most CHUNK_TOKENS model tokens, overlapping ~CHUNK_OVERLAP_TOKENS.
+
+    Word sizes come from the model's own tokenizer (it splits on whitespace first, so
+    per-word counts add up exactly). A single word longer than the limit is its own window.
+    """
     words = text.split()
-    if len(words) <= CHUNK_WORDS:
-        return [" ".join(words) or " "]
-    step = CHUNK_WORDS - CHUNK_OVERLAP
-    return [" ".join(words[i:i + CHUNK_WORDS]) for i in range(0, len(words) - CHUNK_OVERLAP, step)]
+    if not words:
+        return [" "]
+    sizes = [len(ids) for ids in _get_model().tokenizer(words, add_special_tokens=False)["input_ids"]]
+    out, start = [], 0
+    while True:
+        end, used = start, 0
+        while end < len(words) and (end == start or used + sizes[end] <= CHUNK_TOKENS):
+            used += sizes[end]
+            end += 1
+        out.append(" ".join(words[start:end]))
+        if end == len(words):
+            return out
+        back, nxt = 0, end
+        while nxt - 1 > start + 1 and back + sizes[nxt - 1] <= CHUNK_OVERLAP_TOKENS:
+            nxt -= 1
+            back += sizes[nxt]
+        start = nxt
 
 
 def embed(texts: list[str], batch_size: int = 64) -> np.ndarray:
@@ -80,9 +97,9 @@ class JobIndex:
 
 
 def _tokens(text: str) -> list[str]:
-    """ASCII-only words, stop words kept. Not the bm25 baseline's tokenizer (see docstring).
-    Non-ASCII letters split words (e.g. Turkish "mühendislik" -> "m", "hendislik")."""
-    return re.findall(r"[a-z0-9+#.]+", text.lower())
+    """The bm25 baseline's tokenizer, so hybrid fuses the same BM25 the report measures."""
+    from .baselines import _tokens as baseline_tokens
+    return baseline_tokens(text)
 
 
 def build_index(jobs: list[dict]) -> JobIndex:
