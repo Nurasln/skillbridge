@@ -18,10 +18,18 @@ from skillbridge import evaluate as ev  # noqa: E402
 
 # --- metrics --------------------------------------------------------------- #
 
-def test_recall_at_k_is_a_hit():
-    assert ev.recall_at_k(["a", "b", "c"], {"c"}, 3) == 1.0
-    assert ev.recall_at_k(["a", "b", "c"], {"c"}, 2) == 0.0
-    assert ev.recall_at_k([], {"a"}, 5) == 0.0
+def test_hit_at_k():
+    assert ev.hit_at_k(["a", "b", "c"], {"c"}, 3) == 1.0
+    assert ev.hit_at_k(["a", "b", "c"], {"c"}, 2) == 0.0
+    assert ev.hit_at_k([], {"a"}, 5) == 0.0
+
+
+def test_recall_at_k_is_share_of_relevant_found():
+    assert ev.recall_at_k(["a", "b", "c", "d"], {"a", "c", "x", "y"}, 3) == 0.5
+    assert ev.recall_at_k(["a", "b"], {"a"}, 2) == 1.0
+    assert ev.recall_at_k(["a", "b"], set(), 2) == 0.0
+    # hit and recall differ when a CV has several Good Fit jobs
+    assert ev.hit_at_k(["a"], {"a", "b"}, 5) == 1.0 and ev.recall_at_k(["a"], {"a", "b"}, 5) == 0.5
 
 
 def test_reciprocal_rank():
@@ -62,7 +70,7 @@ class FakePipeline:
 
 QUERIES = [
     {"id": "cv1", "text": "cv one", "relevant": ["j1"], "partial": []},
-    {"id": "cv2", "text": "cv two", "relevant": ["j9"], "partial": []},
+    {"id": "cv2", "text": "cv two", "relevant": ["j9", "j20"], "partial": []},
 ]
 
 
@@ -75,6 +83,9 @@ def test_run_quality_counts_and_warmup():
     assert s["hit@5"] == 0.5
     assert s["hit@10"] == 1.0
     assert s["mrr@10"] == pytest.approx((1 + 1 / 9) / 2)
+    # cv1: 1/1 found in top 5; cv2: j9 found in top 10 but j20 never -> 1/2
+    assert s["recall@5"] == 0.5
+    assert s["recall@10"] == pytest.approx((1 + 0.5) / 2)
     assert len(pipe.calls) == 3                      # 1 warm-up + 2 counted
     assert all(not c[2] and c[3] for c in pipe.calls)  # no explanations, strict mode
 
@@ -128,6 +139,28 @@ def test_write_quality_files(tmp_path, monkeypatch):
     pipe = FakePipeline({"bm25": [f"j{i}" for i in range(1, 11)]})
     ev.write_quality(ev.run_quality(pipe, QUERIES, methods=("bm25",)), tmp_path)
     data = json.loads((tmp_path / "quality.json").read_text())
+    assert "recall@5" in data["methods"]["bm25"]
     assert data["methods"]["bm25"]["n_cvs"] == 2
     assert "| bm25 |" in (tmp_path / "quality.md").read_text()
     assert (tmp_path / "quality_per_cv.csv").read_text().count("\n") == 3
+
+
+def test_tag_keeps_earlier_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(ev, "device_info", lambda: {"machine": "test", "torch_device": "cpu"})
+    pipe = FakePipeline({"bm25": [f"j{i}" for i in range(1, 11)]})
+    res = ev.run_quality(pipe, QUERIES, methods=("bm25",))
+    ev.write_quality(res, tmp_path)
+    ev.write_quality(res, tmp_path, tag="v2")
+    assert (tmp_path / "quality.md").exists() and (tmp_path / "quality_v2.md").exists()
+    assert (tmp_path / "quality_v2_per_cv.csv").exists()
+
+
+def test_rescore_reproduces_the_run_from_its_csv(tmp_path, monkeypatch):
+    monkeypatch.setattr(ev, "device_info", lambda: {"machine": "test", "torch_device": "cpu"})
+    pipe = FakePipeline({"bm25": [f"j{i}" for i in range(1, 11)],
+                         "tfidf": [f"j{i}" for i in range(20, 10, -1)]})
+    res = ev.run_quality(pipe, QUERIES, methods=("bm25", "tfidf"))
+    ev.write_quality(res, tmp_path)
+    again = ev.rescore(tmp_path / "quality_per_cv.csv", QUERIES)
+    for m in ("bm25", "tfidf"):
+        assert again[m]["summary"] == pytest.approx(res[m]["summary"])

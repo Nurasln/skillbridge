@@ -1,13 +1,18 @@
-"""Evaluation: Hit@k (recall_at_k), MRR, latency and cost on the gold test set.
+"""Evaluation: Hit@k, Recall@k, MRR, latency and cost on the gold test set.
 
 Owner: Evaluation & Testing (Efe Muhammed Orhan)
 
 Two runs, both from src/:
 
-    python -m skillbridge.evaluate quality
-        Five methods x the gold CVs that have at least one Good Fit.
-        Hit@5, Hit@10, MRR@10 and latency (explanations off, strict=True).
-        One warm-up query per method is run first and not counted.
+    python -m skillbridge.evaluate quality [--tag v2]
+        Every method in pipeline.METHODS x the gold CVs that have at least one Good Fit.
+        Hit@5/10, Recall@5/10, MRR@10 and latency (explanations off, strict=True).
+        One warm-up query per method is run first and not counted. With --tag the
+        files are named quality_<tag>.*, so an earlier run is never overwritten.
+
+    python -m skillbridge.evaluate rescore --from results/quality_per_cv.csv --tag v1
+        Recomputes all metrics (adds Recall@k) from the rankings an earlier run saved.
+        Nothing is re-run, so the earlier numbers stay exactly as measured.
 
     python -m skillbridge.evaluate cost --price-in X --price-out Y
         hybrid_rerank with explanations on, for N gold CVs (default 10, 5 explanations each),
@@ -20,9 +25,10 @@ Outputs go to results/ (repo root): CSV/JSON with every number plus the device t
 was made on, and per-CV rankings for picking a failure example. Every number in the
 report must come from these files.
 
-Metric definitions (all on the top 10 returned jobs):
-    Hit@k  = 1 if any Good Fit job is in the top k, else 0; averaged over CVs
-    MRR@10 = mean of 1 / rank of the first Good Fit job (0 if none in the top 10)
+Metric definitions (all on the top 10 returned jobs, averaged over CVs):
+    Hit@k    = 1 if any Good Fit job is in the top k, else 0
+    Recall@k = (Good Fit jobs in the top k) / (all Good Fit jobs of that CV)
+    MRR@10   = 1 / rank of the first Good Fit job (0 if none in the top 10)
 """
 
 from __future__ import annotations
@@ -44,6 +50,7 @@ log = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = REPO_ROOT / "results"
+# Fallback only; the real list is pipeline.METHODS (new methods are picked up there).
 METHODS = ("tfidf", "bm25", "dense", "hybrid", "hybrid_rerank")
 TOP_K = 10                 # ranking depth used for every metric
 EXPLANATIONS_PER_QUERY = 5  # the app explains its top 5
@@ -54,7 +61,14 @@ EXPLANATIONS_PER_QUERY = 5  # the app explains its top 5
 # --------------------------------------------------------------------------- #
 
 def recall_at_k(ranked_ids: list, relevant_ids: set, k: int) -> float:
-    """1.0 if any relevant job is in the top k, else 0.0 (reported as Hit@k)."""
+    """Share of the relevant jobs that appear in the top k (0.0 if there are none)."""
+    if not relevant_ids:
+        return 0.0
+    return len(set(ranked_ids[:k]) & set(relevant_ids)) / len(relevant_ids)
+
+
+def hit_at_k(ranked_ids: list, relevant_ids: set, k: int) -> float:
+    """1.0 if any relevant job is in the top k, else 0.0."""
     return float(any(job_id in relevant_ids for job_id in ranked_ids[:k]))
 
 
@@ -81,6 +95,8 @@ def summarize(rows: list[dict]) -> dict:
         "n_cvs": len(rows),
         "hit@5": statistics.fmean(r["hit@5"] for r in rows),
         "hit@10": statistics.fmean(r["hit@10"] for r in rows),
+        "recall@5": statistics.fmean(r["recall@5"] for r in rows),
+        "recall@10": statistics.fmean(r["recall@10"] for r in rows),
         "mrr@10": statistics.fmean(r["rr"] for r in rows),
         "latency_mean_s": statistics.fmean(secs),
         "latency_median_s": statistics.median(secs),
@@ -147,6 +163,23 @@ def gold_queries(require_verified: bool = True) -> list[dict]:
     return [q for q in test if q["relevant"]]
 
 
+def score_row(cv_id: str, ids: list, relevant: set, seconds: float, fallbacks=()) -> dict:
+    """All metrics for one CV's ranking."""
+    return {
+        "cv_id": cv_id,
+        "hit@5": hit_at_k(ids, relevant, 5),
+        "hit@10": hit_at_k(ids, relevant, 10),
+        "recall@5": recall_at_k(ids, relevant, 5),
+        "recall@10": recall_at_k(ids, relevant, 10),
+        "rr": reciprocal_rank(ids, relevant),
+        "first_good_rank": first_relevant_rank(ids, relevant),
+        "n_good": len(relevant),
+        "seconds": seconds,
+        "top10": list(ids),
+        "fallbacks": list(fallbacks),
+    }
+
+
 def run_quality(pipeline, queries: list[dict], methods=METHODS, warmup: bool = True) -> dict:
     """Per-CV rows and summary per method. pipeline: an object with .match() like Pipeline."""
     out = {}
@@ -159,22 +192,11 @@ def run_quality(pipeline, queries: list[dict], methods=METHODS, warmup: bool = T
             r = pipeline.match(q["text"], final_k=TOP_K, method=method,
                                with_explanations=False, strict=True)
             ids = [m["id"] for m in r.matches]
-            rel = set(q["relevant"])
-            rows.append({
-                "cv_id": q["id"],
-                "hit@5": recall_at_k(ids, rel, 5),
-                "hit@10": recall_at_k(ids, rel, 10),
-                "rr": reciprocal_rank(ids, rel),
-                "first_good_rank": first_relevant_rank(ids, rel),
-                "n_good": len(rel),
-                "seconds": r.timings["total"],
-                "top10": ids,
-                "fallbacks": list(r.fallbacks),
-            })
+            rows.append(score_row(q["id"], ids, set(q["relevant"]), r.timings["total"], r.fallbacks))
         out[method] = {"summary": summarize(rows), "rows": rows}
         s = out[method]["summary"]
-        log.info("%-14s Hit@5 %.3f  Hit@10 %.3f  MRR %.3f  %.3f s/query",
-                 method, s["hit@5"], s["hit@10"], s["mrr@10"], s["latency_mean_s"])
+        log.info("%-14s Hit@5 %.3f  Recall@5 %.3f  MRR %.3f  %.3f s/query",
+                 method, s["hit@5"], s["recall@5"], s["mrr@10"], s["latency_mean_s"])
     return out
 
 
@@ -220,6 +242,22 @@ def run_cost(pipeline, queries: list[dict], pause_s: float = 20.0, warmup: bool 
             "latency_median_s": statistics.median(secs) if secs else 0.0}
 
 
+def rescore(per_cv_csv: Path, queries: list[dict]) -> dict:
+    """Recompute every metric from the rankings saved by an earlier quality run."""
+    relevant = {q["id"]: set(q["relevant"]) for q in queries}
+    out: dict = {}
+    with open(per_cv_csv, newline="") as f:
+        for rec in csv.DictReader(f):
+            if rec["cv_id"] not in relevant:
+                raise SystemExit(f"{rec['cv_id']} is not in the current gold set; labels changed?")
+            row = score_row(rec["cv_id"], rec["top10"].split(), relevant[rec["cv_id"]],
+                            float(rec["seconds"]), [x for x in rec.get("fallbacks", "").split("; ") if x])
+            out.setdefault(rec["method"], {"rows": []})["rows"].append(row)
+    for v in out.values():
+        v["summary"] = summarize(v["rows"])
+    return out
+
+
 # --------------------------------------------------------------------------- #
 # Output
 # --------------------------------------------------------------------------- #
@@ -229,31 +267,34 @@ def _meta() -> dict:
             "git_commit": git_commit(), "device": device_info()}
 
 
-def write_quality(res: dict, out_dir: Path) -> None:
+def write_quality(res: dict, out_dir: Path, tag: str = "", note: str = "") -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
+    name = f"quality_{tag}" if tag else "quality"
     meta = _meta()
-    with open(out_dir / "quality.json", "w") as f:
-        json.dump({**meta, "top_k": TOP_K,
+    with open(out_dir / f"{name}.json", "w") as f:
+        json.dump({**meta, "top_k": TOP_K, "note": note,
                    "methods": {m: v["summary"] for m, v in res.items()}}, f, indent=2)
-    with open(out_dir / "quality_per_cv.csv", "w", newline="") as f:
+    with open(out_dir / f"{name}_per_cv.csv", "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["method", "cv_id", "n_good", "first_good_rank", "hit@5", "hit@10", "rr",
-                    "seconds", "top10", "fallbacks"])
+        w.writerow(["method", "cv_id", "n_good", "first_good_rank", "hit@5", "hit@10",
+                    "recall@5", "recall@10", "rr", "seconds", "top10", "fallbacks"])
         for m, v in res.items():
             for r in v["rows"]:
                 w.writerow([m, r["cv_id"], r["n_good"], r["first_good_rank"] or "", r["hit@5"],
-                            r["hit@10"], round(r["rr"], 4), round(r["seconds"], 4),
+                            r["hit@10"], round(r["recall@5"], 4), round(r["recall@10"], 4),
+                            round(r["rr"], 4), round(r["seconds"], 4),
                             " ".join(r["top10"]), "; ".join(r["fallbacks"])])
     lines = [f"Device: {meta['device'].get('cpu_model') or meta['device']['machine']}, "
              f"torch device {meta['device']['torch_device']}; commit {meta['git_commit']}; "
-             f"{meta['run_at_utc']}", "",
-             "| Method | Hit@5 | Hit@10 | MRR@10 | Latency mean (s) | Latency median (s) | CVs |",
-             "|---|---|---|---|---|---|---|"]
+             f"{meta['run_at_utc']}" + (f"; {note}" if note else ""), "",
+             "| Method | Hit@5 | Hit@10 | Recall@5 | Recall@10 | MRR@10 | Latency mean (s) | Latency median (s) | CVs |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for m, v in res.items():
         s = v["summary"]
-        lines.append(f"| {m} | {s['hit@5']:.3f} | {s['hit@10']:.3f} | {s['mrr@10']:.3f} | "
-                     f"{s['latency_mean_s']:.3f} | {s['latency_median_s']:.3f} | {s['n_cvs']} |")
-    (out_dir / "quality.md").write_text("\n".join(lines) + "\n")
+        lines.append(f"| {m} | {s['hit@5']:.3f} | {s['hit@10']:.3f} | {s['recall@5']:.3f} | "
+                     f"{s['recall@10']:.3f} | {s['mrr@10']:.3f} | {s['latency_mean_s']:.3f} | "
+                     f"{s['latency_median_s']:.3f} | {s['n_cvs']} |")
+    (out_dir / f"{name}.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 
@@ -284,29 +325,43 @@ def write_cost(res: dict, out_dir: Path, price_in: float | None, price_out: floa
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python -m skillbridge.evaluate")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    q = sub.add_parser("quality", help="Hit@5/10, MRR, latency for the five methods")
-    q.add_argument("--methods", nargs="+", default=list(METHODS), choices=METHODS)
+    q = sub.add_parser("quality", help="Hit@k, Recall@k, MRR, latency for every method")
+    q.add_argument("--methods", nargs="+", help="default: all of pipeline.METHODS")
+    q.add_argument("--tag", default="", help="suffix for the output files, e.g. v2")
+    r = sub.add_parser("rescore", help="recompute metrics from an earlier run's per-CV CSV")
+    r.add_argument("--from", dest="src", type=Path, required=True)
+    r.add_argument("--tag", required=True, help="suffix for the output files, e.g. v1")
     c = sub.add_parser("cost", help="token cost and latency with explanations (uses the API)")
     c.add_argument("--n", type=int, default=10, help="number of gold CVs (default 10)")
     c.add_argument("--pause", type=float, default=20.0, help="seconds between CVs (default 20)")
     c.add_argument("--price-in", type=float, help="USD per 1M input tokens (Google pricing page)")
     c.add_argument("--price-out", type=float, help="USD per 1M output tokens (Google pricing page)")
-    for p in (q, c):
+    for p in (q, r, c):
         p.add_argument("--out", type=Path, default=RESULTS_DIR)
         p.add_argument("--allow-unverified", action="store_true",
                        help="debug only: run on the original labels if gold_labels.csv is missing")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
-    from .pipeline import Pipeline
     queries = gold_queries(require_verified=not args.allow_unverified)
     log.info("%d gold CVs with at least one Good Fit", len(queries))
+
+    if args.cmd == "rescore":
+        write_quality(rescore(args.src, queries), args.out, args.tag,
+                      note=f"rescored from {args.src.name} (no re-run; latency as measured then)")
+        return
+
+    from .pipeline import METHODS as PIPELINE_METHODS, Pipeline
     pipe = Pipeline()
     if pipe.fallbacks:
         raise SystemExit(f"pipeline started with fallbacks {pipe.fallbacks}; fix before measuring")
 
     if args.cmd == "quality":
-        write_quality(run_quality(pipe, queries, args.methods), args.out)
+        methods = args.methods or list(PIPELINE_METHODS)
+        unknown = [m for m in methods if m not in PIPELINE_METHODS]
+        if unknown:
+            raise SystemExit(f"unknown methods {unknown}; pipeline has {PIPELINE_METHODS}")
+        write_quality(run_quality(pipe, queries, methods), args.out, args.tag)
     else:
         res = run_cost(pipe, queries[:args.n], pause_s=args.pause)
         write_cost(res, args.out, args.price_in, args.price_out)
