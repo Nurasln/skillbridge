@@ -12,7 +12,15 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
-from skillbridge.pipeline import Pipeline, read_cv  # noqa: E402
+from skillbridge.pipeline import DEFAULT_METHOD, METHODS, Pipeline, read_cv  # noqa: E402
+
+METHOD_LABELS = {
+    "tfidf": "TF-IDF (baseline)",
+    "bm25": "BM25 (baseline)",
+    "dense": "Dense embeddings",
+    "hybrid": "Hybrid (BM25 + dense)",
+    "hybrid_rerank": "Hybrid + reranker (default)",
+}
 
 
 @st.cache_resource
@@ -23,6 +31,13 @@ def get_pipeline() -> Pipeline:
 st.title("SkillBridge")
 st.caption("Explainable CV–job matching")
 
+method = st.sidebar.selectbox(
+    "Matching method",
+    options=METHODS,
+    index=METHODS.index(DEFAULT_METHOD),
+    format_func=lambda m: METHOD_LABELS.get(m, m),
+)
+
 uploaded = st.file_uploader("Upload your CV (PDF or text)", type=["pdf", "txt"])
 cv_text = st.text_area("...or paste your CV text", height=200)
 
@@ -31,9 +46,23 @@ if st.button("Find matching jobs"):
     if not text.strip():
         st.warning("Please upload or paste a CV.")
         st.stop()
-    result = get_pipeline().match(text)
+    try:
+        st.session_state["result"] = get_pipeline().match(text, method=method)
+        st.session_state["used_method"] = method
+    except NotImplementedError:
+        st.session_state.pop("result", None)
+        st.error(f"'{METHOD_LABELS.get(method, method)}' is not implemented yet. Pick another method.")
+
+result = st.session_state.get("result")
+if result:
+    st.caption(f"Method: {METHOD_LABELS.get(st.session_state['used_method'])}")
+
     if result.fallbacks:
-        st.info("Placeholders in use: " + ", ".join(result.fallbacks))
+        st.warning(
+            "Some modules are using fallbacks, so these results may not reflect the full pipeline:\n\n"
+            + "\n".join(f"- {f}" for f in result.fallbacks)
+        )
+
     for rank, job in enumerate(result.matches, start=1):
         exp = job["explanation"]
         with st.container(border=True):
