@@ -1,0 +1,124 @@
+{
+  "run_at_utc": "2026-11-30T13:12:09+00:00",
+  "git_commit": "3facf34",
+  "device": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 10,
+    "python": "3.13.6",
+    "cpu_model": "Apple M4",
+    "ram_bytes": "17179869184",
+    "torch": "2.15.0",
+    "torch_device": "mps"
+  },
+  "method": "hybrid_rerank",
+  "explanations_per_query": 5,
+  "n_cvs": 10,
+  "usage": {
+    "model": "gemini-3.1-flash-lite",
+    "calls": 50,
+    "calls_with_usage": 50,
+    "retried": 3,
+    "prompt_tokens": 79013,
+    "output_tokens": 8349,
+    "thinking_tokens": 0,
+    "total_tokens": 87362,
+    "seconds": 170.04070245801995,
+    "per_call": {
+      "prompt_tokens": 1580.26,
+      "output_tokens": 166.98,
+      "thinking_tokens": 0.0,
+      "total_tokens": 1747.24,
+      "seconds": 3.400814049160399
+    },
+    "failed_attempts": []
+  },
+  "latency_mean_s": 17.96879852499842,
+  "latency_median_s": 13.048462791499333,
+  "price_in_usd_per_1m": 0.25,
+  "price_out_usd_per_1m": 1.5,
+  "cost_per_query_usd": 0.0032276749999999997,
+  "rows": [
+    {
+      "cv_id": "cv_1642d4ebd0",
+      "seconds": 8.148758541996358,
+      "explain_seconds": 7.204307041996799,
+      "explanations": 5,
+      "attempts": 1,
+      "fallbacks": []
+    },
+    {
+      "cv_id": "cv_b1f14aa119",
+      "seconds": 11.960609999994631,
+      "explain_seconds": 11.00908262500161,
+      "explanations": 5,
+      "attempts": 1,
+      "fallbacks": []
+    },
+    {
+      "cv_id": "cv_7f8e2a683f",
+      "seconds": 9.665825290998328,
+      "explain_seconds": 8.715688415999466,
+      "explanations": 5,
+      "attempts": 1,
+      "fallbacks": []
+    },
+    {
+      "cv_id": "cv_ee6d7e01d5",
+      "seconds": 39.809707917003834,
+      "explain_seconds": 38.8340200409948,
+      "explanations": 5,
+      "attempts": 1,
+      "fallbacks": []
+    },
+    {
+      "cv_id": "cv_348e4fc99f",
+      "seconds": 36.31987679199665,
+      "explain_seconds": 35.33355229200242,
+      "explanations": 5,
+      "attempts": 1,
+      "fallbacks": []
+    },
+    {
+      "cv_id": "cv_44fe01e496",
+      "seconds": 17.411977082992962,
+      "explain_seconds": 16.455596416002663,
+      "explanations": 5,
+      "attempts": 1,
+      "fallbacks": []
+    },
+    {
+      "cv_id": "cv_0f76313dd1",
+      "seconds": 12.952106917000492,
+      "explain_seconds": 12.027156458003446,
+      "explanations": 5,
+      "attempts": 1,
+      "fallbacks": []
+    },
+    {
+      "cv_id": "cv_e337548c81",
+      "seconds": 19.073707125004148,
+      "explain_seconds": 18.09268420800072,
+      "explanations": 5,
+      "attempts": 1,
+      "fallbacks": []
+    },
+    {
+      "cv_id": "cv_c1fd4f3d82",
+      "seconds": 11.20059691699862,
+      "explain_seconds": 10.240578292003192,
+      "explanations": 5,
+      "attempts": 1,
+      "fallbacks": []
+    },
+    {
+      "cv_id": "cv_53f197ab08",
+      "seconds": 13.144818665998173,
+      "explain_seconds": 12.13785362499766,
+      "explanations": 5,
+      "attempts": 1,
+      "fallbacks": []
+    }
+  ]
+}

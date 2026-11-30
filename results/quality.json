@@ -1,0 +1,58 @@
+{
+  "run_at_utc": "2026-11-30T11:10:47+00:00",
+  "git_commit": "3facf34",
+  "device": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 10,
+    "python": "3.13.6",
+    "cpu_model": "Apple M4",
+    "ram_bytes": "17179869184",
+    "torch": "2.15.0",
+    "torch_device": "mps"
+  },
+  "top_k": 10,
+  "methods": {
+    "tfidf": {
+      "n_cvs": 40,
+      "hit@5": 0.675,
+      "hit@10": 0.825,
+      "mrr@10": 0.44958333333333333,
+      "latency_mean_s": 0.009778205249313032,
+      "latency_median_s": 0.009714291500131367
+    },
+    "bm25": {
+      "n_cvs": 40,
+      "hit@5": 0.825,
+      "hit@10": 0.9,
+      "mrr@10": 0.5890277777777777,
+      "latency_mean_s": 0.011439635450369679,
+      "latency_median_s": 0.011001437498634914
+    },
+    "dense": {
+      "n_cvs": 40,
+      "hit@5": 0.775,
+      "hit@10": 0.825,
+      "mrr@10": 0.48270833333333335,
+      "latency_mean_s": 0.04689062284960528,
+      "latency_median_s": 0.024298167001688853
+    },
+    "hybrid": {
+      "n_cvs": 40,
+      "hit@5": 0.8,
+      "hit@10": 0.9,
+      "mrr@10": 0.5163789682539683,
+      "latency_mean_s": 0.028552331174250867,
+      "latency_median_s": 0.026429457997437567
+    },
+    "hybrid_rerank": {
+      "n_cvs": 40,
+      "hit@5": 0.65,
+      "hit@10": 0.75,
+      "mrr@10": 0.37357142857142855,
+      "latency_mean_s": 0.8902491822253069,
+      "latency_median_s": 0.8921047499970882
+    }
+  }
+}

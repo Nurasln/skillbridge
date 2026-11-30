@@ -11,3 +11,4 @@ python-dotenv
 google-genai
 ftfy
 openpyxl
+pytest
