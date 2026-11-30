@@ -35,7 +35,7 @@ evaluate.recall_at_k(ranked_ids, relevant_ids, k) -> float
 evaluate.reciprocal_rank(ranked_ids, relevant_ids) -> float
 pipeline.Pipeline().match(cv_text, final_k=5, *, method="hybrid_rerank",
                           with_explanations=True, strict=False) -> Result
-    method: tfidf | bm25 | dense | hybrid | hybrid_rerank
+    method: tfidf | bm25 | dense | hybrid | hybrid_rerank | hybrid_fused
     evaluation: with_explanations=False, strict=True (a fallback raises instead of
     silently measuring another method)
 ```
