@@ -13,6 +13,12 @@ Design:
 - Embeddings are L2-normalized, so FAISS inner product == cosine similarity.
 - CVs and job posts are long; the model reads at most 256 tokens. Each text is
   split into overlapping word windows, embedded, and mean-pooled into one vector.
+  Known limitation (measured on eval jobs + gold CVs): 131 of 499 windows exceed
+  256 tokens, so the model drops their tails (3.6% of tokens, 55 of 120 texts).
+  Token-sized windows were tried and did not help on dev (dense Hit@5 0.402 -> 0.353),
+  so the measured setting is kept.
+- The BM25 here keeps English stop words, unlike the bm25 baseline (baselines.py);
+  on the 40 gold CVs their top-10 lists differ for 40/40 CVs. Kept as measured.
 - Hybrid = Reciprocal Rank Fusion (Cormack et al., 2009) of BM25 and dense ranks.
   RRF uses only ranks, so the two very different score scales need no tuning.
 - rrf_fuse() and bm25_search() are public so pipeline's "hybrid_fused" can fuse
@@ -28,7 +34,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 MODEL_NAME = os.getenv("SKILLBRIDGE_EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-CHUNK_WORDS = 180      # ~240 tokens, under the model's 256-token limit
+CHUNK_WORDS = 180      # ~235 tokens median; 131/499 windows exceed 256 (see docstring)
 CHUNK_OVERLAP = 40
 RRF_K = 60             # standard constant from Cormack et al. (2009)
 
@@ -74,6 +80,8 @@ class JobIndex:
 
 
 def _tokens(text: str) -> list[str]:
+    """ASCII-only words, stop words kept. Not the bm25 baseline's tokenizer (see docstring).
+    Non-ASCII letters split words (e.g. Turkish "mühendislik" -> "m", "hendislik")."""
     return re.findall(r"[a-z0-9+#.]+", text.lower())
 
 
