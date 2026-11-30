@@ -15,6 +15,8 @@ Design:
   split into overlapping word windows, embedded, and mean-pooled into one vector.
 - Hybrid = Reciprocal Rank Fusion (Cormack et al., 2009) of BM25 and dense ranks.
   RRF uses only ranks, so the two very different score scales need no tuning.
+- rrf_fuse() and bm25_search() are public so pipeline's "hybrid_fused" can fuse
+  BM25, dense and reranker ranks over the same candidates with the same formula.
 """
 
 from __future__ import annotations
@@ -94,24 +96,38 @@ def dense_search(cv_text: str, index: JobIndex, k: int = 20) -> list[dict]:
     return [{**index.jobs[i], "score": float(s)} for s, i in zip(scores[0], ids[0]) if i >= 0]
 
 
+def rrf_fuse(rankings: list[list[dict]], k: int | None = None) -> list[dict]:
+    """Reciprocal Rank Fusion of several ranked job lists (best first).
+
+    Each list only contributes ranks, never scores, so lists with different score
+    scales (BM25, cosine, cross-encoder logits) can be fused without tuning.
+    A job missing from a list simply gets nothing from that list.
+    Returns the union of jobs with "score" = fused RRF score, best first; ties
+    keep the order of first appearance, so the result is deterministic.
+    """
+    fused: dict[str, float] = {}
+    first: dict[str, dict] = {}
+    for ranking in rankings:
+        for rank, job in enumerate(ranking, start=1):
+            fused[job["id"]] = fused.get(job["id"], 0.0) + 1.0 / (RRF_K + rank)
+            first.setdefault(job["id"], job)
+    best = sorted(fused, key=lambda i: fused[i], reverse=True)
+    if k is not None:
+        best = best[:k]
+    return [{**first[i], "score": fused[i]} for i in best]
+
+
+def bm25_search(cv_text: str, index: JobIndex, k: int = 20) -> list[dict]:
+    """Top-k jobs by BM25 over the same index (score = raw BM25)."""
+    scores = index.bm25.get_scores(_tokens(cv_text))
+    order = np.argsort(-scores, kind="stable")[:min(k, len(index.jobs))]
+    return [{**index.jobs[int(p)], "score": float(scores[p])} for p in order]
+
+
 def hybrid_search(cv_text: str, jobs: list[dict], index: JobIndex, k: int = 20) -> list[dict]:
     """Combine BM25 and dense results into one top-k list (Reciprocal Rank Fusion)."""
-    n = len(jobs)
-    depth = min(n, max(k * 5, 100))
-    dense = dense_search(cv_text, index, depth)
-    bm25_scores = index.bm25.get_scores(_tokens(cv_text))
-    bm25_order = np.argsort(-bm25_scores)[:depth]
-
-    fused: dict[int, float] = {}
-    id_pos = {j["id"]: p for p, j in enumerate(jobs)}
-    for rank, job in enumerate(dense, start=1):
-        p = id_pos[job["id"]]
-        fused[p] = fused.get(p, 0.0) + 1.0 / (RRF_K + rank)
-    for rank, p in enumerate(bm25_order, start=1):
-        fused[int(p)] = fused.get(int(p), 0.0) + 1.0 / (RRF_K + rank)
-
-    best = sorted(fused.items(), key=lambda kv: kv[1], reverse=True)[:k]
-    return [{**jobs[p], "score": s} for p, s in best]
+    depth = min(len(jobs), max(k * 5, 100))
+    return rrf_fuse([dense_search(cv_text, index, depth), bm25_search(cv_text, index, depth)], k)
 
 
 if __name__ == "__main__":
