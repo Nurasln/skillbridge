@@ -783,10 +783,86 @@ def _report() -> str:
         f"by source {ext_sources}.",
         f"- Queries: {len(gold) + len(dev)} test CVs with at least one Good Fit -> gold {len(gold)}, dev {len(dev)} "
         f"(CV length median {int(cv_words.median())} words). Gold domains: {gold_dom.value_counts().to_dict()}.",
-        f"- Relevant jobs per gold CV (before review): mean {sum(len(q['relevant']) for q in gold) / len(gold):.2f}.",
+        f"- Relevant jobs per gold CV (original labels, before review): mean "
+        f"{((test.label == GOOD) & test.cv_id.isin(gold_cv_ids())).sum() / len(gold):.2f}.",
         "",
     ]
+    lines += _gold_review_lines(test) + _short_cv_lines(test, eval_pool)
     return "\n".join(lines)
+
+
+def _gold_review_lines(test) -> list[str]:
+    """How the gold review pool was built and what the team's labels changed."""
+    import pandas as pd
+
+    if not _gold_labels_file().exists():
+        return ["## Gold review", "", "- Not available: data/gold/gold_labels.csv does not exist yet.", ""]
+    key = _review_key()
+    gold = pd.read_csv(_gold_labels_file(), dtype=str).merge(key, on=["cv_id", "job_id"], how="left")
+    found = key.found_by.str.split("+").map(set)
+    by_retrieval_only = found.map(lambda s: s <= {"bm25", "dense"})
+    gold_retrieval_only = gold.found_by.str.split("+").map(lambda s: set(s) <= {"bm25", "dense"})
+    per_cv = key.groupby("cv_id").size()
+    per_reviewer = key.groupby("reviewer").size()
+    orig_good = gold[gold.original_label == GOOD].judgement.value_counts().reindex(LABELS).fillna(0).astype(int)
+    n_cross = len(_cross_assignment(key))
+    n_good = int((gold.judgement == GOOD).sum())
+    return [
+        "## Gold review",
+        "",
+        f"- Review pool: {len(key)} pairs for {key.cv_id.nunique()} CVs, {per_cv.min()} to {per_cv.max()} per CV "
+        f"(median {per_cv.median():g}); {per_reviewer.min()} to {per_reviewer.max()} rows per reviewer.",
+        f"- Pool sources: pairs in the source data {int(found.map(lambda s: 'original' in s).sum())}, "
+        f"Qwen Good Fit {int(found.map(lambda s: 'qwen' in s).sum())}, "
+        f"BM25 top {POOL_DEPTH} {int(found.map(lambda s: 'bm25' in s).sum())}, "
+        f"dense top {POOL_DEPTH} {int(found.map(lambda s: 'dense' in s).sum())}; "
+        f"found only by BM25/dense (not paired in the source): {int(by_retrieval_only.sum())}.",
+        f"- Team labels: {', '.join(f'{k} {v}' for k, v in gold.judgement.value_counts().reindex(LABELS).items())}.",
+        f"- Good Fit pairs found only by BM25/dense: {int((gold_retrieval_only & (gold.judgement == GOOD)).sum())} "
+        f"of {n_good}.",
+        f"- Pairs the source marks Good Fit ({int(orig_good.sum())}), as judged by the team: "
+        f"{', '.join(f'{k} {v}' for k, v in orig_good.items())}.",
+        f"- CVs labelled by two reviewers (cross-check): {n_cross}; by one reviewer: {key.cv_id.nunique() - n_cross}.",
+        "",
+    ]
+
+
+def _short_cv_lines(test, eval_pool) -> list[str]:
+    """Section coverage of cv_focus_text() and token lengths under the reranker's tokenizer."""
+    import statistics
+
+    cvs = test.drop_duplicates("cv_id").cv_text.tolist()
+    found = [_cv_sections(t)[:2] for t in cvs]
+    lines = [
+        "## Short CV for the reranker (cv_focus_text)",
+        "",
+        f"- Sections found in the {len(cvs)} test CVs: summary and skills {sum(bool(s and k) for s, k in found)}, "
+        f"summary only {sum(bool(s and not k) for s, k in found)}, skills only {sum(bool(k and not s) for s, k in found)}, "
+        f"none {sum(not s and not k for s, k in found)}.",
+    ]
+    # same default as rerank.MODEL_NAME; rerank is not imported here so the report does not load the model
+    name = os.getenv("SKILLBRIDGE_RERANK_MODEL", "BAAI/bge-reranker-base")
+    try:
+        from transformers import AutoTokenizer
+        from transformers.utils import logging as hf_logging
+
+        hf_logging.set_verbosity_error()      # "sequence longer than 512" is expected: we are measuring it
+        tokenizer = AutoTokenizer.from_pretrained(name)
+    except Exception as err:  # optional: the report still works without the tokenizer
+        return lines + [f"- Token counts skipped ({name} tokenizer not available: {type(err).__name__}).", ""]
+    count = lambda s: len(tokenizer.tokenize(s))  # noqa: E731
+    cv_tokens = [count(t) for t in cvs]
+    job_tokens = [count(j["text"]) for j in eval_pool]
+    focus = [count(cv_focus_text(t, 200, count)) for t in cvs]
+    limit = 512   # input limit of the reranker for CV and posting together
+    return lines + [
+        f"- Tokens ({name} tokenizer): test CV median {statistics.median(cv_tokens):g}, "
+        f"{sum(t > limit for t in cv_tokens)} of {len(cvs)} CVs over {limit}; "
+        f"eval postings median {statistics.median(job_tokens):g}, {sum(t > limit for t in job_tokens)} of "
+        f"{len(job_tokens)} over {limit}.",
+        f"- cv_focus_text(max_tokens=200) with this tokenizer: median {statistics.median(focus):g}, max {max(focus)}.",
+        "",
+    ]
 
 
 def _review_candidates():
