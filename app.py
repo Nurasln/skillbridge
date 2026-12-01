@@ -112,29 +112,53 @@ def fmt(v, digits=3, prefix=""):
     return f"{prefix}{v:.{digits}f}" if isinstance(v, (int, float)) else "–"
 
 
+def cost_line(cost) -> str:
+    """One line for the Gemini explanation cost; it does not depend on the ranking method."""
+    if not isinstance(cost, dict):
+        return ""
+    usd = pick(cost, "cost_per_query_usd", "cost_per_query")
+    if not isinstance(usd, (int, float)):
+        return ""
+    details = []
+    n_exp = pick(cost, "explanations_per_query")
+    if isinstance(n_exp, (int, float)):
+        details.append(f"{n_exp:.0f} explanations")
+    n_cvs = pick(cost, "n_cvs")
+    if isinstance(n_cvs, (int, float)):
+        details.append(f"measured on {n_cvs:.0f} CVs")
+    extra = f" ({', '.join(details)})" if details else ""
+    return f"Gemini explanations: ≈ ${usd:.4f} per query{extra}."
+
+
 def show_evaluation():
-    """Quality and cost tables from results/*.json. Hidden when the files are missing."""
-    quality, cost = load_json("quality.json"), load_json("cost.json")
-    if quality is None and cost is None:
-        return
+    """Quality table from results/quality.json, cost line from results/cost.json.
+    Hidden when the files are missing."""
+    quality = load_json("quality.json")
     quality = quality.get("methods", quality) if isinstance(quality, dict) else {}
-    cost = cost.get("methods", cost) if isinstance(cost, dict) else {}
     rows = []
     for m in METHODS:
-        q, c = quality.get(m), cost.get(m)
-        if q is None and c is None:
+        q = quality.get(m)
+        if not isinstance(q, dict):
             continue
         rows.append({
             "Method": method_label(m),
-            "Hit@5": fmt(pick(q, "hit@5", "hit_at_5", "hit5")),
-            "Hit@10": fmt(pick(q, "hit@10", "hit_at_10", "hit10")),
-            "MRR": fmt(pick(q, "mrr")),
-            "Cost / query": fmt(pick(c, "cost_per_query", "usd_per_query", "cost"), 5, "$"),
+            "Recall@5": fmt(pick(q, "recall@5", "recall_at_5")),
+            "Recall@10": fmt(pick(q, "recall@10", "recall_at_10")),
+            "Hit@5": fmt(pick(q, "hit@5", "hit_at_5")),
+            "Hit@10": fmt(pick(q, "hit@10", "hit_at_10")),
+            "MRR@10": fmt(pick(q, "mrr@10", "mrr")),
+            "Latency (s)": fmt(pick(q, "latency_mean_s", "latency_mean"), 3),
         })
-    if rows:
-        with st.expander("Evaluation"):
+    cost = cost_line(load_json("cost.json"))
+    if not rows and not cost:
+        return
+    with st.expander("Evaluation"):
+        if rows:
             st.dataframe(rows, hide_index=True, use_container_width=True)
-            st.caption("From results/quality.json and results/cost.json (evaluate.py runs).")
+            st.caption("Latency: mean seconds per query, without explanations.")
+        if cost:
+            st.markdown(cost.replace("$", "\\$"))
+        st.caption("From results/quality.json and results/cost.json (evaluate.py runs).")
 
 
 def load_demo(filename: str) -> None:
