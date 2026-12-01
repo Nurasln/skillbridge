@@ -1,0 +1,568 @@
+cv_id,job_id,found_by,original_label,qwen_label,reviewer
+cv_058d872b3b,j_bc7df00151,bm25,,,R1
+cv_058d872b3b,j_786944dc86,bm25+dense,,,R1
+cv_058d872b3b,j_092bed277b,original,Potential Fit,Potential Fit,R1
+cv_058d872b3b,j_fa4f81af4c,original,No Fit,No Fit,R1
+cv_058d872b3b,j_d885ad9456,bm25,,,R1
+cv_058d872b3b,j_d481d94914,original,Good Fit,No Fit,R1
+cv_058d872b3b,j_49d96033c1,original,Good Fit,No Fit,R1
+cv_058d872b3b,j_47823db4c8,original,Good Fit,No Fit,R1
+cv_058d872b3b,j_e9c553ac73,original,Good Fit,No Fit,R1
+cv_058d872b3b,j_ee10910928,dense,,,R1
+cv_058d872b3b,j_ac57e965ab,dense,,,R1
+cv_058d872b3b,j_74c3873d76,dense,,,R1
+cv_058d872b3b,j_0452d71252,bm25,,,R1
+cv_058d872b3b,j_6e35bfb721,bm25+dense,,,R1
+cv_058d872b3b,j_233dabe6f5,original,Good Fit,No Fit,R1
+cv_1642d4ebd0,j_d481d94914,original,No Fit,Potential Fit,R1
+cv_1642d4ebd0,j_786944dc86,bm25+dense+original,Potential Fit,Potential Fit,R1
+cv_1642d4ebd0,j_4cc43b8aae,bm25,,,R1
+cv_1642d4ebd0,j_fa4f81af4c,original,No Fit,Potential Fit,R1
+cv_1642d4ebd0,j_f3945d4770,original,Good Fit,Potential Fit,R1
+cv_1642d4ebd0,j_47823db4c8,original,No Fit,No Fit,R1
+cv_1642d4ebd0,j_233dabe6f5,original,Potential Fit,,R1
+cv_1642d4ebd0,j_e9c553ac73,original,Potential Fit,No Fit,R1
+cv_1642d4ebd0,j_5e320d66e9,bm25,,,R1
+cv_1642d4ebd0,j_ee10910928,dense,,,R1
+cv_1642d4ebd0,j_6624f4f5a6,bm25+dense,,,R1
+cv_1642d4ebd0,j_74c3873d76,original,Potential Fit,,R1
+cv_1642d4ebd0,j_1842c30d95,bm25,,,R1
+cv_1642d4ebd0,j_fb3d545342,dense+original,No Fit,Potential Fit,R1
+cv_1642d4ebd0,j_db128b57b1,dense,,,R1
+cv_2121748a3b,j_0452d71252,original+qwen,Potential Fit,Good Fit,R1
+cv_2121748a3b,j_41546449e2,bm25+original,Good Fit,Potential Fit,R1
+cv_2121748a3b,j_d481d94914,bm25,,,R1
+cv_2121748a3b,j_67fe5b708f,original,No Fit,No Fit,R1
+cv_2121748a3b,j_8e4588bcb2,original,No Fit,No Fit,R1
+cv_2121748a3b,j_6e35bfb721,bm25+dense,,,R1
+cv_2121748a3b,j_786944dc86,dense,,,R1
+cv_2121748a3b,j_d885ad9456,dense,,,R1
+cv_2121748a3b,j_7ea9e2c2c8,original,No Fit,,R1
+cv_2121748a3b,j_4cc43b8aae,dense,,,R1
+cv_2121748a3b,j_bc7df00151,bm25,,,R1
+cv_2121748a3b,j_84247ebe06,original,No Fit,Potential Fit,R1
+cv_2121748a3b,j_9e13b7a414,original,No Fit,Potential Fit,R1
+cv_2121748a3b,j_e30ea810b3,original,Good Fit,,R1
+cv_2121748a3b,j_ac57e965ab,bm25+dense+original,No Fit,No Fit,R1
+cv_7e6b5f4fe4,j_d481d94914,bm25,,,R1
+cv_7e6b5f4fe4,j_5e320d66e9,bm25,,,R1
+cv_7e6b5f4fe4,j_3a2822669e,original,Good Fit,Potential Fit,R1
+cv_7e6b5f4fe4,j_8adc55eb9f,bm25,,,R1
+cv_7e6b5f4fe4,j_ee10910928,bm25+dense,,,R1
+cv_7e6b5f4fe4,j_9068715765,dense,,,R1
+cv_7e6b5f4fe4,j_74c3873d76,dense,,,R1
+cv_7e6b5f4fe4,j_6e35bfb721,bm25+dense,,,R1
+cv_7e6b5f4fe4,j_4cc43b8aae,dense,,,R1
+cv_a89343b487,j_cd2e1c86a6,bm25+dense,,,R1
+cv_a89343b487,j_1c7a9927a8,bm25+dense,,,R1
+cv_a89343b487,j_d7fad70e8b,bm25,,,R1
+cv_a89343b487,j_0bf3b34f6c,bm25+dense+original+qwen,Good Fit,Good Fit,R1
+cv_a89343b487,j_1360e79dcd,dense,,,R1
+cv_a89343b487,j_c55d5e8d2e,dense+original+qwen,Potential Fit,Good Fit,R1
+cv_a89343b487,j_c652aeb6c9,bm25,,,R1
+cv_a89343b487,j_84247ebe06,original,No Fit,No Fit,R1
+cv_bfc7817cae,j_d481d94914,original,Good Fit,Potential Fit,R1
+cv_bfc7817cae,j_c7169ce668,dense,,,R1
+cv_bfc7817cae,j_e9c553ac73,bm25+dense,,,R1
+cv_bfc7817cae,j_47823db4c8,original,Good Fit,,R1
+cv_bfc7817cae,j_7444bc7205,dense,,,R1
+cv_bfc7817cae,j_d885ad9456,bm25,,,R1
+cv_bfc7817cae,j_6624f4f5a6,bm25+dense,,,R1
+cv_bfc7817cae,j_5e320d66e9,bm25,,,R1
+cv_bfc7817cae,j_233dabe6f5,bm25+dense,,,R1
+cv_bfc7817cae,j_8bd7209900,original,No Fit,,R1
+cv_e337548c81,j_cd2e1c86a6,bm25,,,R1
+cv_e337548c81,j_c55d5e8d2e,bm25+dense+original+qwen,Potential Fit,Good Fit,R1
+cv_e337548c81,j_1360e79dcd,dense,,,R1
+cv_e337548c81,j_0bf3b34f6c,bm25+dense+original+qwen,Good Fit,Good Fit,R1
+cv_e337548c81,j_49859973fe,dense,,,R1
+cv_e337548c81,j_c652aeb6c9,bm25,,,R1
+cv_e337548c81,j_54c8db45d2,bm25+dense,,,R1
+cv_3c9649b576,j_8adc55eb9f,bm25,,,R2
+cv_3c9649b576,j_b308baa0a3,original+qwen,Potential Fit,Good Fit,R2
+cv_3c9649b576,j_54c8db45d2,bm25+dense,,,R2
+cv_3c9649b576,j_8bd7209900,bm25,,,R2
+cv_3c9649b576,j_092bed277b,bm25,,,R2
+cv_3c9649b576,j_4cc43b8aae,original,No Fit,,R2
+cv_3c9649b576,j_0bf3b34f6c,dense+original+qwen,Good Fit,Good Fit,R2
+cv_3c9649b576,j_cd2e1c86a6,dense,,,R2
+cv_3c9649b576,j_bc7df00151,bm25,,,R2
+cv_3c9649b576,j_ac57e965ab,original,No Fit,,R2
+cv_3c9649b576,j_c55d5e8d2e,dense+original+qwen,Potential Fit,Good Fit,R2
+cv_3c9649b576,j_084e1c21c4,original,Good Fit,Potential Fit,R2
+cv_3c9649b576,j_1c7a9927a8,dense,,,R2
+cv_4e9ae20f7a,j_6e35bfb721,bm25+dense,,,R2
+cv_4e9ae20f7a,j_d885ad9456,bm25,,,R2
+cv_4e9ae20f7a,j_ac57e965ab,dense,,,R2
+cv_4e9ae20f7a,j_4cc43b8aae,dense,,,R2
+cv_4e9ae20f7a,j_ee10910928,bm25,,,R2
+cv_4e9ae20f7a,j_092bed277b,bm25,,,R2
+cv_4e9ae20f7a,j_786944dc86,dense,,,R2
+cv_4e9ae20f7a,j_3a2822669e,original,Good Fit,,R2
+cv_4e9ae20f7a,j_74c3873d76,dense,,,R2
+cv_4e9ae20f7a,j_1842c30d95,bm25,,,R2
+cv_776c1c1a3a,j_ef0056cd93,original,No Fit,,R2
+cv_776c1c1a3a,j_3a2822669e,original,Good Fit,,R2
+cv_776c1c1a3a,j_bc7df00151,bm25,,,R2
+cv_776c1c1a3a,j_4cc43b8aae,dense,,,R2
+cv_776c1c1a3a,j_d481d94914,bm25,,,R2
+cv_776c1c1a3a,j_74c3873d76,dense,,,R2
+cv_776c1c1a3a,j_ee10910928,bm25+dense,,,R2
+cv_776c1c1a3a,j_6e35bfb721,bm25+dense,,,R2
+cv_776c1c1a3a,j_9068715765,bm25+dense+original+qwen,Potential Fit,Good Fit,R2
+cv_b1f14aa119,j_3a2822669e,dense+original+qwen,Good Fit,Good Fit,R2
+cv_b1f14aa119,j_db128b57b1,dense,,,R2
+cv_b1f14aa119,j_bc7df00151,bm25,,,R2
+cv_b1f14aa119,j_5e320d66e9,bm25,,,R2
+cv_b1f14aa119,j_4cc43b8aae,bm25+dense,,,R2
+cv_b1f14aa119,j_6e35bfb721,bm25+dense,,,R2
+cv_b1f14aa119,j_ee10910928,bm25+dense,,,R2
+cv_bd59e84397,j_bc7df00151,bm25,,,R2
+cv_bd59e84397,j_c55d5e8d2e,dense,,,R2
+cv_bd59e84397,j_41546449e2,bm25,,,R2
+cv_bd59e84397,j_8bd7209900,bm25,,,R2
+cv_bd59e84397,j_6e35bfb721,bm25+dense,,,R2
+cv_bd59e84397,j_67fe5b708f,original,Potential Fit,Potential Fit,R2
+cv_bd59e84397,j_8e4588bcb2,original,Potential Fit,Potential Fit,R2
+cv_bd59e84397,j_1360e79dcd,dense,,,R2
+cv_bd59e84397,j_ac57e965ab,dense+original,Good Fit,Potential Fit,R2
+cv_bd59e84397,j_9bc6144923,dense,,,R2
+cv_bd59e84397,j_0452d71252,bm25,,,R2
+cv_c1fd4f3d82,j_3a2822669e,bm25,,,R2
+cv_c1fd4f3d82,j_dcc7b5ffc0,original,No Fit,,R2
+cv_c1fd4f3d82,j_67fe5b708f,original,Potential Fit,,R2
+cv_c1fd4f3d82,j_9068715765,bm25,,,R2
+cv_c1fd4f3d82,j_1c7a9927a8,original,No Fit,,R2
+cv_c1fd4f3d82,j_ac57e965ab,original,Good Fit,,R2
+cv_c1fd4f3d82,j_66e591b234,bm25+dense+original+qwen,No Fit,Good Fit,R2
+cv_c1fd4f3d82,j_4cc43b8aae,dense,,,R2
+cv_c1fd4f3d82,j_ee10910928,bm25+dense,,,R2
+cv_c1fd4f3d82,j_9e13b7a414,dense,,,R2
+cv_c1fd4f3d82,j_6e35bfb721,bm25+dense,,,R2
+cv_cea3dc7cde,j_092bed277b,bm25+dense,,,R2
+cv_cea3dc7cde,j_8e4588bcb2,dense,,,R2
+cv_cea3dc7cde,j_338f046e88,original,Good Fit,,R2
+cv_cea3dc7cde,j_bc7df00151,bm25,,,R2
+cv_cea3dc7cde,j_4cc43b8aae,original,Good Fit,No Fit,R2
+cv_cea3dc7cde,j_6e35bfb721,bm25+dense+original,Potential Fit,Potential Fit,R2
+cv_cea3dc7cde,j_3efdaf1392,dense,,,R2
+cv_cea3dc7cde,j_7ea9e2c2c8,dense,,,R2
+cv_cea3dc7cde,j_d885ad9456,bm25,,,R2
+cv_cea3dc7cde,j_8adc55eb9f,bm25,,,R2
+cv_214422ecf8,j_6e35bfb721,bm25,,,R3
+cv_214422ecf8,j_5b8a18a58e,dense,,,R3
+cv_214422ecf8,j_74c3873d76,bm25,,,R3
+cv_214422ecf8,j_1842c30d95,dense,,,R3
+cv_214422ecf8,j_fb3d545342,original,No Fit,No Fit,R3
+cv_214422ecf8,j_c39a985c90,bm25,,,R3
+cv_214422ecf8,j_786944dc86,bm25+dense,,,R3
+cv_214422ecf8,j_9bc6144923,dense,,,R3
+cv_214422ecf8,j_1360e79dcd,dense,,,R3
+cv_214422ecf8,j_47823db4c8,original,Good Fit,No Fit,R3
+cv_214422ecf8,j_fa4f81af4c,original,No Fit,No Fit,R3
+cv_214422ecf8,j_d885ad9456,bm25,,,R3
+cv_3cabe22dce,j_9bc6144923,dense,,,R3
+cv_3cabe22dce,j_092bed277b,original,No Fit,No Fit,R3
+cv_3cabe22dce,j_e9c553ac73,original,Potential Fit,,R3
+cv_3cabe22dce,j_ac57e965ab,dense,,,R3
+cv_3cabe22dce,j_10509899c8,original,No Fit,,R3
+cv_3cabe22dce,j_74c3873d76,bm25,,,R3
+cv_3cabe22dce,j_9ec055fb3b,original,No Fit,,R3
+cv_3cabe22dce,j_47823db4c8,original,No Fit,,R3
+cv_3cabe22dce,j_fa4f81af4c,original,No Fit,,R3
+cv_3cabe22dce,j_7444bc7205,original,Potential Fit,,R3
+cv_3cabe22dce,j_786944dc86,dense,,,R3
+cv_3cabe22dce,j_0bf3b34f6c,original,No Fit,,R3
+cv_3cabe22dce,j_6e35bfb721,bm25,,,R3
+cv_3cabe22dce,j_bc7df00151,bm25+original,Potential Fit,Potential Fit,R3
+cv_3cabe22dce,j_d481d94914,bm25+original,No Fit,,R3
+cv_3cabe22dce,j_6624f4f5a6,original,Good Fit,No Fit,R3
+cv_3cabe22dce,j_1842c30d95,dense,,,R3
+cv_3cabe22dce,j_c39a985c90,bm25+dense,,,R3
+cv_53f197ab08,j_5b8a18a58e,dense,,,R3
+cv_53f197ab08,j_74c3873d76,bm25,,,R3
+cv_53f197ab08,j_bc7df00151,original,Good Fit,,R3
+cv_53f197ab08,j_786944dc86,bm25+dense+original+qwen,Good Fit,Good Fit,R3
+cv_53f197ab08,j_47823db4c8,original,No Fit,,R3
+cv_53f197ab08,j_6624f4f5a6,original,Good Fit,Potential Fit,R3
+cv_53f197ab08,j_092bed277b,original,No Fit,Potential Fit,R3
+cv_53f197ab08,j_d481d94914,bm25+original,No Fit,Potential Fit,R3
+cv_53f197ab08,j_1842c30d95,dense,,,R3
+cv_53f197ab08,j_c39a985c90,bm25,,,R3
+cv_53f197ab08,j_ac57e965ab,dense,,,R3
+cv_53f197ab08,j_fb3d545342,original,No Fit,No Fit,R3
+cv_53f197ab08,j_f3945d4770,original+qwen,Good Fit,Good Fit,R3
+cv_53f197ab08,j_fa4f81af4c,original,No Fit,Potential Fit,R3
+cv_53f197ab08,j_d885ad9456,bm25+dense,,,R3
+cv_53f197ab08,j_3d187c744b,original,Potential Fit,No Fit,R3
+cv_53f197ab08,j_e9c553ac73,original,No Fit,No Fit,R3
+cv_5e05ae8ec2,j_e30ea810b3,original,Potential Fit,,R3
+cv_5e05ae8ec2,j_c39a985c90,original,No Fit,,R3
+cv_5e05ae8ec2,j_7ea9e2c2c8,original,No Fit,,R3
+cv_5e05ae8ec2,j_41546449e2,bm25+original,Good Fit,Potential Fit,R3
+cv_5e05ae8ec2,j_66e591b234,dense,,,R3
+cv_5e05ae8ec2,j_84247ebe06,original,No Fit,No Fit,R3
+cv_5e05ae8ec2,j_8bd7209900,bm25,,,R3
+cv_5e05ae8ec2,j_0452d71252,dense+original,Potential Fit,Potential Fit,R3
+cv_5e05ae8ec2,j_8adc55eb9f,original,No Fit,Potential Fit,R3
+cv_5e05ae8ec2,j_6e35bfb721,bm25+dense,,,R3
+cv_5e05ae8ec2,j_74c3873d76,bm25,,,R3
+cv_5e05ae8ec2,j_ac57e965ab,dense,,,R3
+cv_5e05ae8ec2,j_bc7df00151,bm25,,,R3
+cv_5e05ae8ec2,j_c55d5e8d2e,dense,,,R3
+cv_5e05ae8ec2,j_9bc6144923,original,No Fit,,R3
+cv_6b7051af9a,j_5b8a18a58e,dense,,,R3
+cv_6b7051af9a,j_084e1c21c4,original,No Fit,,R3
+cv_6b7051af9a,j_49d96033c1,original,Good Fit,No Fit,R3
+cv_6b7051af9a,j_e9c553ac73,original,Good Fit,No Fit,R3
+cv_6b7051af9a,j_fa4f81af4c,bm25+dense+original+qwen,No Fit,Good Fit,R3
+cv_6b7051af9a,j_47823db4c8,original,Good Fit,No Fit,R3
+cv_6b7051af9a,j_d4d512de01,bm25,,,R3
+cv_6b7051af9a,j_786944dc86,bm25+dense,,,R3
+cv_6b7051af9a,j_092bed277b,bm25+dense+original+qwen,No Fit,Good Fit,R3
+cv_6b7051af9a,j_5e320d66e9,bm25,,,R3
+cv_6b7051af9a,j_7444bc7205,dense,,,R3
+cv_6b7051af9a,j_49859973fe,original,No Fit,,R3
+cv_7f8e2a683f,j_c55d5e8d2e,bm25+dense+original+qwen,Potential Fit,Good Fit,R3
+cv_7f8e2a683f,j_1c7a9927a8,dense,,,R3
+cv_7f8e2a683f,j_b308baa0a3,bm25+dense+original+qwen,Potential Fit,Good Fit,R3
+cv_7f8e2a683f,j_afb067267e,original+qwen,Potential Fit,Good Fit,R3
+cv_7f8e2a683f,j_8bd7209900,bm25+dense,,,R3
+cv_7f8e2a683f,j_54c8db45d2,bm25,,,R3
+cv_7f8e2a683f,j_0bf3b34f6c,original,Good Fit,Potential Fit,R3
+cv_7f8e2a683f,j_8471ad49a0,bm25+dense,,,R3
+cv_7f8e2a683f,j_9ec055fb3b,original,Potential Fit,Potential Fit,R3
+cv_f96c3b6056,j_092bed277b,original,No Fit,,R3
+cv_f96c3b6056,j_0452d71252,dense,,,R3
+cv_f96c3b6056,j_41546449e2,bm25,,,R3
+cv_f96c3b6056,j_49d96033c1,original,Good Fit,,R3
+cv_f96c3b6056,j_47823db4c8,original,Good Fit,No Fit,R3
+cv_f96c3b6056,j_d885ad9456,bm25,,,R3
+cv_f96c3b6056,j_ac57e965ab,dense,,,R3
+cv_f96c3b6056,j_c39a985c90,dense,,,R3
+cv_f96c3b6056,j_8adc55eb9f,bm25,,,R3
+cv_f96c3b6056,j_49859973fe,bm25,,,R3
+cv_f96c3b6056,j_1360e79dcd,dense,,,R3
+cv_f96c3b6056,j_fa4f81af4c,original,No Fit,,R3
+cv_f96c3b6056,j_e30ea810b3,dense,,,R3
+cv_f96c3b6056,j_6624f4f5a6,original,Good Fit,,R3
+cv_f96c3b6056,j_6e35bfb721,bm25,,,R3
+cv_f96c3b6056,j_d481d94914,original,Potential Fit,,R3
+cv_055073e3ad,j_47823db4c8,original,Good Fit,,R4
+cv_055073e3ad,j_7444bc7205,dense,,,R4
+cv_055073e3ad,j_786944dc86,dense,,,R4
+cv_055073e3ad,j_6a04cc0a34,bm25,,,R4
+cv_055073e3ad,j_12a4ed8d1e,dense,,,R4
+cv_055073e3ad,j_d885ad9456,bm25+dense,,,R4
+cv_055073e3ad,j_092bed277b,bm25,,,R4
+cv_055073e3ad,j_5e320d66e9,bm25,,,R4
+cv_055073e3ad,j_fa4f81af4c,original,No Fit,Potential Fit,R4
+cv_055073e3ad,j_49d96033c1,dense+original,Good Fit,Potential Fit,R4
+cv_055073e3ad,j_fb3d545342,original,No Fit,No Fit,R4
+cv_055073e3ad,j_338f046e88,bm25,,,R4
+cv_055073e3ad,j_e9c553ac73,original,Good Fit,No Fit,R4
+cv_0c73e55a86,j_9e13b7a414,original,Good Fit,Potential Fit,R4
+cv_0c73e55a86,j_d481d94914,bm25,,,R4
+cv_0c73e55a86,j_ee10910928,dense,,,R4
+cv_0c73e55a86,j_ac57e965ab,original,No Fit,,R4
+cv_0c73e55a86,j_c39a985c90,bm25,,,R4
+cv_0c73e55a86,j_8e4588bcb2,original,No Fit,No Fit,R4
+cv_0c73e55a86,j_9bc6144923,dense+original,Potential Fit,,R4
+cv_0c73e55a86,j_7ea9e2c2c8,original,Potential Fit,Potential Fit,R4
+cv_0c73e55a86,j_67fe5b708f,original,No Fit,,R4
+cv_0c73e55a86,j_bc7df00151,bm25,,,R4
+cv_0c73e55a86,j_6e35bfb721,bm25+dense,,,R4
+cv_0c73e55a86,j_74c3873d76,bm25+dense,,,R4
+cv_0c73e55a86,j_4cc43b8aae,dense,,,R4
+cv_59ee0d107b,j_1842c30d95,bm25+dense,,,R4
+cv_59ee0d107b,j_6a04cc0a34,bm25,,,R4
+cv_59ee0d107b,j_ef0056cd93,dense,,,R4
+cv_59ee0d107b,j_fa4f81af4c,original,Potential Fit,No Fit,R4
+cv_59ee0d107b,j_40df0e6b8b,bm25+dense,,,R4
+cv_59ee0d107b,j_7444bc7205,dense,,,R4
+cv_59ee0d107b,j_d481d94914,bm25+original,Good Fit,No Fit,R4
+cv_59ee0d107b,j_dcc7b5ffc0,bm25,,,R4
+cv_59ee0d107b,j_c7169ce668,dense,,,R4
+cv_e6d44fcb7c,j_7ea9e2c2c8,dense,,,R4
+cv_e6d44fcb7c,j_bc7df00151,bm25,,,R4
+cv_e6d44fcb7c,j_8e4588bcb2,dense,,,R4
+cv_e6d44fcb7c,j_6e35bfb721,bm25,,,R4
+cv_e6d44fcb7c,j_4cc43b8aae,bm25+dense,,,R4
+cv_e6d44fcb7c,j_3a2822669e,dense,,,R4
+cv_e6d44fcb7c,j_ac57e965ab,original,Good Fit,,R4
+cv_e6d44fcb7c,j_ee10910928,bm25+dense,,,R4
+cv_e6d44fcb7c,j_6624f4f5a6,bm25,,,R4
+cv_edf5eaa001,j_233dabe6f5,bm25+original,No Fit,,R4
+cv_edf5eaa001,j_7444bc7205,original,Potential Fit,,R4
+cv_edf5eaa001,j_51270bb8c2,dense,,,R4
+cv_edf5eaa001,j_e9c553ac73,original,No Fit,Potential Fit,R4
+cv_edf5eaa001,j_fa4f81af4c,bm25+dense+original+qwen,No Fit,Good Fit,R4
+cv_edf5eaa001,j_f3945d4770,original,Good Fit,Potential Fit,R4
+cv_edf5eaa001,j_786944dc86,bm25+dense+original,Good Fit,Potential Fit,R4
+cv_edf5eaa001,j_bc7df00151,original,Good Fit,Potential Fit,R4
+cv_edf5eaa001,j_6624f4f5a6,bm25+dense+original,Good Fit,Potential Fit,R4
+cv_edf5eaa001,j_5b8a18a58e,original,Good Fit,No Fit,R4
+cv_edf5eaa001,j_fb3d545342,bm25,,,R4
+cv_edf5eaa001,j_4cc43b8aae,dense,,,R4
+cv_edf5eaa001,j_b308baa0a3,original,No Fit,,R4
+cv_edf5eaa001,j_f3ce9f390b,original,Potential Fit,No Fit,R4
+cv_ee6d7e01d5,j_74c3873d76,dense,,,R4
+cv_ee6d7e01d5,j_d885ad9456,bm25+dense,,,R4
+cv_ee6d7e01d5,j_fb3d545342,bm25+original,No Fit,Potential Fit,R4
+cv_ee6d7e01d5,j_d481d94914,original,Good Fit,Potential Fit,R4
+cv_ee6d7e01d5,j_ac57e965ab,dense,,,R4
+cv_ee6d7e01d5,j_d4d512de01,bm25,,,R4
+cv_ee6d7e01d5,j_092bed277b,original+qwen,Potential Fit,Good Fit,R4
+cv_ee6d7e01d5,j_1360e79dcd,dense,,,R4
+cv_ee6d7e01d5,j_786944dc86,bm25+dense,,,R4
+cv_ee6d7e01d5,j_6e35bfb721,bm25,,,R4
+cv_ee6d7e01d5,j_0bf3b34f6c,original,No Fit,,R4
+cv_ee6d7e01d5,j_47823db4c8,original,Potential Fit,No Fit,R4
+cv_ee6d7e01d5,j_fa4f81af4c,original+qwen,No Fit,Good Fit,R4
+cv_f8491293f3,j_6e35bfb721,bm25+dense,,,R4
+cv_f8491293f3,j_bc7df00151,bm25,,,R4
+cv_f8491293f3,j_67fe5b708f,original,Potential Fit,Potential Fit,R4
+cv_f8491293f3,j_c55d5e8d2e,dense,,,R4
+cv_f8491293f3,j_4cc43b8aae,dense,,,R4
+cv_f8491293f3,j_fb3d545342,original,No Fit,No Fit,R4
+cv_f8491293f3,j_74c3873d76,bm25+dense,,,R4
+cv_f8491293f3,j_41546449e2,bm25,,,R4
+cv_f8491293f3,j_ee10910928,dense,,,R4
+cv_f8491293f3,j_d885ad9456,bm25,,,R4
+cv_f8491293f3,j_ac57e965ab,original,Good Fit,,R4
+cv_1cd33f40bc,j_d481d94914,bm25+original+qwen,Good Fit,Good Fit,R5
+cv_1cd33f40bc,j_5b8a18a58e,dense,,,R5
+cv_1cd33f40bc,j_fb3d545342,dense+original,No Fit,Potential Fit,R5
+cv_1cd33f40bc,j_6624f4f5a6,bm25+dense,,,R5
+cv_1cd33f40bc,j_ee10910928,dense,,,R5
+cv_1cd33f40bc,j_5e320d66e9,bm25,,,R5
+cv_1cd33f40bc,j_786944dc86,bm25+dense,,,R5
+cv_1cd33f40bc,j_47823db4c8,original,Good Fit,,R5
+cv_1cd33f40bc,j_e9c553ac73,bm25,,,R5
+cv_2d5734ebdc,j_8e4588bcb2,original,Potential Fit,,R5
+cv_2d5734ebdc,j_6e35bfb721,bm25+dense,,,R5
+cv_2d5734ebdc,j_9bc6144923,dense,,,R5
+cv_2d5734ebdc,j_74c3873d76,bm25,,,R5
+cv_2d5734ebdc,j_1842c30d95,bm25+dense,,,R5
+cv_2d5734ebdc,j_786944dc86,dense,,,R5
+cv_2d5734ebdc,j_ac57e965ab,dense+original,Good Fit,,R5
+cv_2d5734ebdc,j_41546449e2,bm25,,,R5
+cv_2d5734ebdc,j_c55d5e8d2e,bm25,,,R5
+cv_348e4fc99f,j_092bed277b,original,No Fit,Potential Fit,R5
+cv_348e4fc99f,j_ac57e965ab,original,No Fit,,R5
+cv_348e4fc99f,j_6624f4f5a6,original,Potential Fit,Potential Fit,R5
+cv_348e4fc99f,j_49d96033c1,original,Potential Fit,No Fit,R5
+cv_348e4fc99f,j_74c3873d76,bm25,,,R5
+cv_348e4fc99f,j_d885ad9456,bm25,,,R5
+cv_348e4fc99f,j_233dabe6f5,original,Potential Fit,,R5
+cv_348e4fc99f,j_5b8a18a58e,dense+original,Potential Fit,No Fit,R5
+cv_348e4fc99f,j_9bc6144923,dense,,,R5
+cv_348e4fc99f,j_e9c553ac73,original,Good Fit,No Fit,R5
+cv_348e4fc99f,j_51270bb8c2,dense,,,R5
+cv_348e4fc99f,j_d481d94914,bm25+original,Potential Fit,Potential Fit,R5
+cv_348e4fc99f,j_6e35bfb721,bm25+dense,,,R5
+cv_348e4fc99f,j_786944dc86,bm25+dense,,,R5
+cv_348e4fc99f,j_47823db4c8,original,Good Fit,,R5
+cv_4b7874e79a,j_40df0e6b8b,bm25+dense,,,R5
+cv_4b7874e79a,j_7444bc7205,bm25,,,R5
+cv_4b7874e79a,j_c7169ce668,bm25+original,Good Fit,No Fit,R5
+cv_4b7874e79a,j_ef0056cd93,bm25+dense,,,R5
+cv_4b7874e79a,j_1360e79dcd,dense,,,R5
+cv_4b7874e79a,j_dcc7b5ffc0,dense,,,R5
+cv_4b7874e79a,j_1842c30d95,dense+original,Potential Fit,Potential Fit,R5
+cv_4b7874e79a,j_6a04cc0a34,bm25,,,R5
+cv_9d1cab14ae,j_bc7df00151,bm25,,,R5
+cv_9d1cab14ae,j_d885ad9456,bm25,,,R5
+cv_9d1cab14ae,j_e9c553ac73,bm25,,,R5
+cv_9d1cab14ae,j_8e4588bcb2,original,No Fit,No Fit,R5
+cv_9d1cab14ae,j_9e13b7a414,original,Good Fit,Potential Fit,R5
+cv_9d1cab14ae,j_786944dc86,dense,,,R5
+cv_9d1cab14ae,j_0452d71252,bm25+dense,,,R5
+cv_9d1cab14ae,j_6e35bfb721,bm25+dense,,,R5
+cv_9d1cab14ae,j_67fe5b708f,original,No Fit,Potential Fit,R5
+cv_9d1cab14ae,j_ac57e965ab,dense+original,No Fit,,R5
+cv_9d1cab14ae,j_66e591b234,dense+original,Potential Fit,Potential Fit,R5
+cv_9e9e1a3187,j_d7fad70e8b,bm25,,,R5
+cv_9e9e1a3187,j_8bd7209900,bm25,,,R5
+cv_9e9e1a3187,j_0bf3b34f6c,dense+original+qwen,Good Fit,Good Fit,R5
+cv_9e9e1a3187,j_c55d5e8d2e,bm25+dense+original+qwen,Potential Fit,Good Fit,R5
+cv_9e9e1a3187,j_c652aeb6c9,bm25+dense,,,R5
+cv_9e9e1a3187,j_49859973fe,dense,,,R5
+cv_9e9e1a3187,j_084e1c21c4,dense,,,R5
+cv_9e9e1a3187,j_1c7a9927a8,bm25,,,R5
+cv_ebfcd899e3,j_338f046e88,original+qwen,Good Fit,Good Fit,R5
+cv_ebfcd899e3,j_bc7df00151,bm25,,,R5
+cv_ebfcd899e3,j_db128b57b1,dense,,,R5
+cv_ebfcd899e3,j_9068715765,original,No Fit,Potential Fit,R5
+cv_ebfcd899e3,j_41546449e2,bm25,,,R5
+cv_ebfcd899e3,j_6e35bfb721,bm25+dense,,,R5
+cv_ebfcd899e3,j_ee10910928,bm25+dense+original,Good Fit,Potential Fit,R5
+cv_ebfcd899e3,j_4cc43b8aae,dense+original,Good Fit,Potential Fit,R5
+cv_ebfcd899e3,j_3a2822669e,bm25+dense+original,No Fit,No Fit,R5
+cv_21d0f2f5a7,j_ad0227f7cc,original,No Fit,,R6
+cv_21d0f2f5a7,j_d481d94914,bm25,,,R6
+cv_21d0f2f5a7,j_8e4588bcb2,original,Potential Fit,No Fit,R6
+cv_21d0f2f5a7,j_786944dc86,dense,,,R6
+cv_21d0f2f5a7,j_9068715765,original,Potential Fit,No Fit,R6
+cv_21d0f2f5a7,j_ac57e965ab,dense+original,Good Fit,,R6
+cv_21d0f2f5a7,j_6e35bfb721,bm25+dense,,,R6
+cv_21d0f2f5a7,j_bc7df00151,bm25,,,R6
+cv_21d0f2f5a7,j_41546449e2,bm25,,,R6
+cv_21d0f2f5a7,j_74c3873d76,bm25+dense,,,R6
+cv_21d0f2f5a7,j_d885ad9456,dense,,,R6
+cv_4212a7764e,j_7444bc7205,dense+original,Potential Fit,,R6
+cv_4212a7764e,j_5b8a18a58e,dense,,,R6
+cv_4212a7764e,j_5e320d66e9,bm25,,,R6
+cv_4212a7764e,j_fa4f81af4c,original,No Fit,Potential Fit,R6
+cv_4212a7764e,j_f3ce9f390b,original,Potential Fit,No Fit,R6
+cv_4212a7764e,j_fb3d545342,bm25+original,No Fit,No Fit,R6
+cv_4212a7764e,j_74c3873d76,original,Potential Fit,No Fit,R6
+cv_4212a7764e,j_233dabe6f5,original,No Fit,No Fit,R6
+cv_4212a7764e,j_786944dc86,dense+original,Good Fit,Potential Fit,R6
+cv_4212a7764e,j_da4d680d72,bm25,,,R6
+cv_4212a7764e,j_6624f4f5a6,original,Good Fit,Potential Fit,R6
+cv_4212a7764e,j_49d96033c1,original,No Fit,No Fit,R6
+cv_4212a7764e,j_d885ad9456,bm25,,,R6
+cv_4212a7764e,j_e9c553ac73,original,No Fit,Potential Fit,R6
+cv_4212a7764e,j_12a4ed8d1e,dense,,,R6
+cv_4212a7764e,j_f3945d4770,original,Good Fit,Potential Fit,R6
+cv_4212a7764e,j_47823db4c8,original,No Fit,,R6
+cv_4212a7764e,j_092bed277b,bm25+dense+original+qwen,No Fit,Good Fit,R6
+cv_44fe01e496,j_092bed277b,bm25+original+qwen,No Fit,Good Fit,R6
+cv_44fe01e496,j_4cc43b8aae,dense,,,R6
+cv_44fe01e496,j_3d187c744b,bm25,,,R6
+cv_44fe01e496,j_786944dc86,bm25+dense+original,Good Fit,Potential Fit,R6
+cv_44fe01e496,j_49d96033c1,original,Potential Fit,No Fit,R6
+cv_44fe01e496,j_6624f4f5a6,original,Good Fit,Potential Fit,R6
+cv_44fe01e496,j_fa4f81af4c,original,No Fit,Potential Fit,R6
+cv_44fe01e496,j_d481d94914,bm25+original,No Fit,Potential Fit,R6
+cv_44fe01e496,j_e9c553ac73,original,Good Fit,No Fit,R6
+cv_44fe01e496,j_6e35bfb721,dense,,,R6
+cv_44fe01e496,j_233dabe6f5,original,Potential Fit,No Fit,R6
+cv_44fe01e496,j_bc7df00151,bm25+original,Good Fit,,R6
+cv_44fe01e496,j_f3945d4770,original+qwen,Good Fit,Good Fit,R6
+cv_44fe01e496,j_5b8a18a58e,dense+original,Good Fit,Potential Fit,R6
+cv_44fe01e496,j_ee10910928,dense,,,R6
+cv_5b4bd8e211,j_54c8db45d2,bm25+dense,,,R6
+cv_5b4bd8e211,j_b308baa0a3,original+qwen,Potential Fit,Good Fit,R6
+cv_5b4bd8e211,j_c652aeb6c9,bm25,,,R6
+cv_5b4bd8e211,j_8bd7209900,bm25,,,R6
+cv_5b4bd8e211,j_1360e79dcd,dense,,,R6
+cv_5b4bd8e211,j_cd2e1c86a6,bm25,,,R6
+cv_5b4bd8e211,j_0bf3b34f6c,dense+original,Good Fit,Potential Fit,R6
+cv_5b4bd8e211,j_c55d5e8d2e,bm25+dense+original+qwen,Potential Fit,Good Fit,R6
+cv_5b4bd8e211,j_49859973fe,dense,,,R6
+cv_638059ebf5,j_ee10910928,bm25+dense,,,R6
+cv_638059ebf5,j_3a2822669e,bm25+dense+original,Good Fit,,R6
+cv_638059ebf5,j_4cc43b8aae,dense,,,R6
+cv_638059ebf5,j_9068715765,bm25+dense,,,R6
+cv_638059ebf5,j_6e35bfb721,bm25+dense,,,R6
+cv_638059ebf5,j_d481d94914,bm25,,,R6
+cv_97061b7a16,j_ac57e965ab,bm25+dense,,,R6
+cv_97061b7a16,j_8adc55eb9f,bm25,,,R6
+cv_97061b7a16,j_c652aeb6c9,dense,,,R6
+cv_97061b7a16,j_6a04cc0a34,bm25,,,R6
+cv_97061b7a16,j_dd51a2f475,original,No Fit,,R6
+cv_97061b7a16,j_bc7df00151,bm25,,,R6
+cv_97061b7a16,j_c55d5e8d2e,dense,,,R6
+cv_97061b7a16,j_ef0056cd93,original,Potential Fit,,R6
+cv_97061b7a16,j_c7169ce668,original,Good Fit,,R6
+cv_97061b7a16,j_1842c30d95,bm25+dense,,,R6
+cv_97061b7a16,j_40df0e6b8b,dense,,,R6
+cv_d373aa9fd1,j_0452d71252,bm25,,,R6
+cv_d373aa9fd1,j_41546449e2,dense,,,R6
+cv_d373aa9fd1,j_d885ad9456,bm25,,,R6
+cv_d373aa9fd1,j_1360e79dcd,dense,,,R6
+cv_d373aa9fd1,j_dcc7b5ffc0,bm25,,,R6
+cv_d373aa9fd1,j_786944dc86,dense,,,R6
+cv_d373aa9fd1,j_c39a985c90,bm25,,,R6
+cv_d373aa9fd1,j_ac57e965ab,dense+original,Good Fit,,R6
+cv_d373aa9fd1,j_1842c30d95,bm25,,,R6
+cv_d373aa9fd1,j_9bc6144923,dense,,,R6
+cv_d373aa9fd1,j_8e4588bcb2,original,Potential Fit,,R6
+cv_0f76313dd1,j_9ec055fb3b,original,Potential Fit,Potential Fit,R7
+cv_0f76313dd1,j_084e1c21c4,original,Good Fit,No Fit,R7
+cv_0f76313dd1,j_cd2e1c86a6,dense,,,R7
+cv_0f76313dd1,j_c55d5e8d2e,bm25+dense+original,Potential Fit,Potential Fit,R7
+cv_0f76313dd1,j_1360e79dcd,dense,,,R7
+cv_0f76313dd1,j_a109621492,bm25,,,R7
+cv_0f76313dd1,j_54c8db45d2,bm25+dense,,,R7
+cv_0f76313dd1,j_0bf3b34f6c,original,Good Fit,Potential Fit,R7
+cv_0f76313dd1,j_afb067267e,original+qwen,Potential Fit,Good Fit,R7
+cv_0f76313dd1,j_8bd7209900,bm25,,,R7
+cv_0f76313dd1,j_1c7a9927a8,bm25,,,R7
+cv_0f76313dd1,j_49859973fe,dense,,,R7
+cv_506482938c,j_092bed277b,original,No Fit,Potential Fit,R7
+cv_506482938c,j_5b8a18a58e,original,Good Fit,No Fit,R7
+cv_506482938c,j_74c3873d76,bm25+dense+original,Potential Fit,Potential Fit,R7
+cv_506482938c,j_f3945d4770,original,Good Fit,Potential Fit,R7
+cv_506482938c,j_47823db4c8,original,No Fit,,R7
+cv_506482938c,j_e9c553ac73,original,No Fit,No Fit,R7
+cv_506482938c,j_233dabe6f5,original,No Fit,,R7
+cv_506482938c,j_ac57e965ab,dense,,,R7
+cv_506482938c,j_786944dc86,bm25+dense+original,Good Fit,Potential Fit,R7
+cv_506482938c,j_fa4f81af4c,dense+original,No Fit,Potential Fit,R7
+cv_506482938c,j_6624f4f5a6,original,Good Fit,Potential Fit,R7
+cv_506482938c,j_d481d94914,original,No Fit,Potential Fit,R7
+cv_506482938c,j_12a4ed8d1e,bm25,,,R7
+cv_506482938c,j_3d187c744b,bm25,,,R7
+cv_506482938c,j_d885ad9456,bm25+dense,,,R7
+cv_506482938c,j_fb3d545342,original,No Fit,No Fit,R7
+cv_56b2e55ad7,j_cd2e1c86a6,dense,,,R7
+cv_56b2e55ad7,j_54c8db45d2,bm25,,,R7
+cv_56b2e55ad7,j_e30ea810b3,dense,,,R7
+cv_56b2e55ad7,j_3a2822669e,original,Good Fit,,R7
+cv_56b2e55ad7,j_3efdaf1392,dense,,,R7
+cv_56b2e55ad7,j_da4d680d72,bm25,,,R7
+cv_56b2e55ad7,j_7ea9e2c2c8,dense,,,R7
+cv_56b2e55ad7,j_1842c30d95,bm25,,,R7
+cv_56b2e55ad7,j_8e4588bcb2,bm25+dense,,,R7
+cv_56b2e55ad7,j_d885ad9456,bm25,,,R7
+cv_74e46375c6,j_6e35bfb721,bm25,,,R7
+cv_74e46375c6,j_fa4f81af4c,dense+original,No Fit,No Fit,R7
+cv_74e46375c6,j_3d187c744b,bm25,,,R7
+cv_74e46375c6,j_47823db4c8,original,Good Fit,,R7
+cv_74e46375c6,j_c55d5e8d2e,dense,,,R7
+cv_74e46375c6,j_ac57e965ab,dense,,,R7
+cv_74e46375c6,j_d4d512de01,bm25,,,R7
+cv_74e46375c6,j_74c3873d76,dense,,,R7
+cv_74e46375c6,j_d481d94914,bm25+original,Good Fit,Potential Fit,R7
+cv_74e46375c6,j_d885ad9456,bm25,,,R7
+cv_74e46375c6,j_51270bb8c2,dense,,,R7
+cv_8ea7d144e8,j_d481d94914,original,Potential Fit,No Fit,R7
+cv_8ea7d144e8,j_49d96033c1,original,Good Fit,No Fit,R7
+cv_8ea7d144e8,j_092bed277b,bm25,,,R7
+cv_8ea7d144e8,j_ac57e965ab,dense,,,R7
+cv_8ea7d144e8,j_41546449e2,bm25,,,R7
+cv_8ea7d144e8,j_47823db4c8,original,Good Fit,,R7
+cv_8ea7d144e8,j_12a4ed8d1e,dense,,,R7
+cv_8ea7d144e8,j_74c3873d76,bm25,,,R7
+cv_8ea7d144e8,j_fa4f81af4c,original,No Fit,No Fit,R7
+cv_8ea7d144e8,j_5b8a18a58e,dense,,,R7
+cv_8ea7d144e8,j_786944dc86,dense,,,R7
+cv_8ea7d144e8,j_e9c553ac73,bm25+original,Good Fit,No Fit,R7
+cv_8ea7d144e8,j_6e35bfb721,bm25,,,R7
+cv_8ea7d144e8,j_fb3d545342,original,No Fit,No Fit,R7
+cv_8ea7d144e8,j_d885ad9456,dense,,,R7
+cv_dceb921fde,j_c55d5e8d2e,dense,,,R7
+cv_dceb921fde,j_8e4588bcb2,bm25+dense+original,Potential Fit,,R7
+cv_dceb921fde,j_ac57e965ab,original,Good Fit,,R7
+cv_dceb921fde,j_cd2e1c86a6,dense,,,R7
+cv_dceb921fde,j_6e35bfb721,bm25,,,R7
+cv_dceb921fde,j_e30ea810b3,dense,,,R7
+cv_dceb921fde,j_1842c30d95,bm25+original,No Fit,No Fit,R7
+cv_dceb921fde,j_1c7a9927a8,dense,,,R7
+cv_dceb921fde,j_bc7df00151,bm25,,,R7
+cv_dceb921fde,j_dcc7b5ffc0,bm25,,,R7
+cv_ff27128bbd,j_7444bc7205,original,No Fit,,R7
+cv_ff27128bbd,j_dcc7b5ffc0,dense+original+qwen,No Fit,Good Fit,R7
+cv_ff27128bbd,j_bc7df00151,bm25,,,R7
+cv_ff27128bbd,j_40df0e6b8b,bm25+dense,,,R7
+cv_ff27128bbd,j_dd51a2f475,original,Potential Fit,,R7
+cv_ff27128bbd,j_ef0056cd93,original,Potential Fit,,R7
+cv_ff27128bbd,j_6a04cc0a34,bm25,,,R7
+cv_ff27128bbd,j_74c3873d76,bm25+dense,,,R7
+cv_ff27128bbd,j_ac57e965ab,dense,,,R7
+cv_ff27128bbd,j_c7169ce668,original+qwen,Good Fit,Good Fit,R7
+cv_ff27128bbd,j_1842c30d95,bm25+dense,,,R7
+cv_ff27128bbd,j_66e591b234,original,No Fit,,R7
