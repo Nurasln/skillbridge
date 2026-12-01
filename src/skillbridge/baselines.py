@@ -15,8 +15,13 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 
 def _tokens(text: str) -> list[str]:
-    """Lowercase words (keeps c++, c#, .net), without English stop words."""
-    words = re.findall(r"[a-z0-9][a-z0-9+#.]*", (text or "").lower())
+    """Lowercase words (keeps c++, c#, .net), without English stop words.
+
+    Unicode letters count as word characters, so Turkish words stay whole
+    ("mühendisliği", not "m", "hendisli"). On ASCII text this gives the same tokens.
+    """
+    text = (text or "").lower().replace("\u0307", "")   # "İ".lower() adds a combining dot
+    words = re.findall(r"[^\W_](?:[^\W_]|[+#.])*", text)
     return [w.strip(".") for w in words if w.strip(".") and w not in ENGLISH_STOP_WORDS]
 
 

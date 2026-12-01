@@ -21,10 +21,13 @@ through one entry point:
     "dense"          retrieval.dense_search
     "hybrid"         retrieval.hybrid_search
     "hybrid_rerank"  hybrid top RETRIEVE_K -> rerank.rerank   (default, the app's method)
+    "hybrid_fused"   hybrid top RETRIEVE_K, then RRF of the BM25, dense and reranker
+                     ranks of those candidates (retrieval.rrf_fuse): the reranker
+                     votes instead of replacing the hybrid order
 A method whose ranker is not implemented raises NotImplementedError: the pipeline
 never swaps in another method behind your back. With strict=True (use it in
 evaluation) a rerank fallback raises too, so a "hybrid_rerank" number is never
-silently a "hybrid" number.
+silently a "hybrid" number (the same holds for "hybrid_fused").
 
 Modules that are not implemented yet (raise NotImplementedError) fall back to a
 safe default, so the app and tests keep running while the team works in parallel.
@@ -45,7 +48,7 @@ log = logging.getLogger(__name__)
 
 RETRIEVE_K = 20
 FINAL_K = 5
-METHODS = ("tfidf", "bm25", "dense", "hybrid", "hybrid_rerank")
+METHODS = ("tfidf", "bm25", "dense", "hybrid", "hybrid_rerank", "hybrid_fused")
 DEFAULT_METHOD = "hybrid_rerank"
 
 SAMPLE_JOBS = [
@@ -120,21 +123,44 @@ class Pipeline:
             ranked = baselines.bm25_rank(cv, self.jobs, final_k)
         elif method == "dense":
             ranked = retrieval.dense_search(cv, self.index, final_k)
-        else:  # "hybrid" and "hybrid_rerank" share the first stage
+        else:  # "hybrid", "hybrid_rerank" and "hybrid_fused" share the first stage
             k = final_k if method == "hybrid" else retrieve_k
             ranked = retrieval.hybrid_search(cv, self.jobs, self.index, k)
         t["retrieval"] = time.perf_counter() - s
 
-        if method == "hybrid_rerank":
+        if method in ("hybrid_rerank", "hybrid_fused"):
             s = time.perf_counter()
-            reranked, why = _guarded(rerank.rerank, cv, ranked, fallback=ranked)
+            reranked, why = _guarded(rerank.rerank, cv, ranked, fallback=None)
             if why:
                 if strict:
                     raise RuntimeError(f"rerank failed in strict mode: {why}")
-                fallbacks.append(f"rerank.rerank -> retrieval order ({why})")
-            ranked = reranked
+                kept = "retrieval order" if method == "hybrid_rerank" else "BM25 + dense fusion"
+                fallbacks.append(f"rerank.rerank -> {kept} ({why})")
             t["rerank"] = time.perf_counter() - s
+            if method == "hybrid_rerank":
+                ranked = ranked if reranked is None else reranked
+            else:
+                s = time.perf_counter()
+                ranked = self._fuse(cv, ranked, reranked)
+                t["fusion"] = time.perf_counter() - s
         return ranked[:final_k]
+
+    def _fuse(self, cv: str, candidates: list[dict], reranked: list[dict] | None) -> list[dict]:
+        """hybrid_fused: RRF of BM25, dense and reranker ranks over the same candidates.
+
+        BM25 and dense rank only the hybrid candidates, so a job the reranker never saw
+        cannot enter the list. If the reranker failed (reranked is None), only BM25 and
+        dense are fused.
+        """
+        ids = {job["id"] for job in candidates}
+        n = len(self.jobs)
+        rankings = [
+            [job for job in retrieval.bm25_search(cv, self.index, n) if job["id"] in ids],
+            [job for job in retrieval.dense_search(cv, self.index, n) if job["id"] in ids],
+        ]
+        if reranked is not None:
+            rankings.append(reranked)
+        return retrieval.rrf_fuse(rankings)
 
     def match(self, cv_text: str, retrieve_k: int = RETRIEVE_K, final_k: int = FINAL_K, *,
               method: str = DEFAULT_METHOD, with_explanations: bool = True, strict: bool = False) -> Result:

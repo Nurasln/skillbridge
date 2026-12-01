@@ -8,6 +8,8 @@ keep the frozen signatures working):
     extract_cv_text(file)        -> plain CV text (PDF, DOCX or text file)
     clean_text(text)             -> normalised text (idempotent, case preserved)
     load_test_set(split="gold")  -> [{"id", "text", "relevant", "partial", "verified"}]
+    cv_focus_text(cv_text, max_tokens=200, count_tokens=None)
+                                 -> summary + skills part of a CV, for the reranker
 
 Where the data comes from (all Hugging Face, pinned to a commit so every
 teammate gets identical rows; nothing is committed to git):
@@ -47,6 +49,7 @@ import os
 import re
 import unicodedata
 import zipfile
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 from xml.etree import ElementTree
@@ -310,6 +313,138 @@ def extract_cv_text(uploaded_file) -> str:
     if name.endswith(".doc") or raw.startswith(b"\xd0\xcf\x11\xe0"):
         raise ValueError("Old .doc files are not supported. Please save the CV as PDF or DOCX.")
     return _decode_text(raw)
+
+
+# --------------------------------------------------------------------------- #
+# Short CV for the reranker
+# --------------------------------------------------------------------------- #
+
+# Section headings, longest first inside each group. The dataset CVs have their
+# headings glued to the text ("Summary7+ years", "Experience03/2015to..."),
+# uploaded CVs usually have them in capitals ("SKILLS", "YETKİNLİKLER").
+_SUMMARY_HEADS = (
+    "Summary of Qualifications", "Professional Summary", "Executive Summary", "Career Summary",
+    "Professional Profile", "Professional Background", "Career Overview", "Career Objective",
+    "Summary", "Profile", "Overview", "Objective", "About Me",
+    "Kariyer Hedefi", "Hakkımda", "Özet", "Profil",
+)
+_SKILL_HEADS = (
+    "Technical Skills", "Key Skills", "Skill Highlights", "Core Qualifications", "Core Competencies",
+    "Areas of Expertise", "Skill Set", "Skills", "Highlights", "Qualifications", "Competencies", "Expertise",
+    "Teknik Beceriler", "Yetkinlikler", "Beceriler", "Yetenekler",
+)
+_OTHER_HEADS = (
+    "Professional Experience", "Work Experience", "Employment History", "Work History", "Experience",
+    "Education and Training", "Education", "Accomplishments", "Certifications", "Certificates", "Projects",
+    "Additional Information", "Languages", "Interests", "Affiliations", "Awards", "Publications", "References",
+    "İş Deneyimi", "Deneyim", "Eğitim", "Projeler", "Sertifikalar", "Diller", "Referanslar", "Hobiler",
+)
+
+
+def _tr_upper(s: str) -> str:
+    return s.replace("i", "İ").replace("ı", "I").upper()
+
+
+def _heading_regex() -> re.Pattern:
+    kinds = (("summary", _SUMMARY_HEADS), ("skills", _SKILL_HEADS), ("other", _OTHER_HEADS))
+    alts = []
+    for kind, heads in kinds:
+        forms = sorted({f for h in heads for f in (h, h.upper(), _tr_upper(h))}, key=len, reverse=True)
+        alts.append(f"(?P<{kind}>" + "|".join(re.escape(f).replace(r"\ ", r"\s+") for f in forms) + ")")
+    # not inside a word on the left; on the right anything but a lowercase letter,
+    # because headings are glued to the next word ("SummaryA", "Experience08/2016")
+    return re.compile(r"(?<![^\W\d_])(?:" + "|".join(alts) + r")(?![a-zçğıöşü])")
+
+
+_HEADING = _heading_regex()
+
+
+def _cv_sections(text: str) -> tuple[list[str], list[str], str]:
+    """(summary parts, skills parts, everything else) of a CV, in document order.
+
+    "Everything else" is the text before the first heading plus the other
+    sections with their headings (Experience, Education, ...).
+    """
+    marks = []
+    for m in _HEADING.finditer(text):
+        word = m.group(0)
+        # "Experience with SQL", "Skills in ...": a Title-case word followed by a
+        # lowercase word is prose, not a heading. All-caps headings always count.
+        if not word.isupper() and re.match(r"\s+[a-zçğıöşü]", text[m.end():m.end() + 3]):
+            continue
+        marks.append((m.start(), m.end(), m.lastgroup))
+    summary, skills = [], []
+    rest = [text[:marks[0][0]]] if marks else [text]
+    for i, (start, end, kind) in enumerate(marks):
+        stop = marks[i + 1][0] if i + 1 < len(marks) else len(text)
+        body = text[end:stop].strip(" :-–|•\n\t")
+        if kind == "other":
+            rest.append(text[start:stop])
+        elif len(body) >= 3:
+            (summary if kind == "summary" else skills).append(body)
+    return summary, skills, " ".join(" ".join(rest).split())
+
+
+def _approx_tokens(text: str) -> int:
+    """Rough subword count for the bge-reranker (XLM-R) tokenizer.
+
+    Measured on the 477 test CVs: 1.32 tokens per word or symbol (p90 1.40);
+    1.5 keeps the estimate on the safe side, so the CV rarely takes more than
+    its budget from the job.
+    """
+    return round(1.5 * len(re.findall(r"\w+|[^\w\s]", text)))
+
+
+def _truncate(text: str, budget: int, count: Callable[[str], int]) -> str:
+    if budget <= 0:
+        return ""
+    if count(text) <= budget:
+        return text
+    words = text.split()
+    lo, hi = 0, len(words)          # largest n with count(first n words) <= budget
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if count(" ".join(words[:mid])) <= budget:
+            lo = mid
+        else:
+            hi = mid - 1
+    return " ".join(words[:lo])
+
+
+def cv_focus_text(cv_text: str, max_tokens: int = 200,
+                  count_tokens: Callable[[str], int] | None = None) -> str:
+    """The part of a CV a reranker should read: summary first, then skills.
+
+    For the cross-encoder, which can only read CV + job together in 512 tokens.
+    Finds the summary/profile and skills/highlights sections by their headings
+    (English and Turkish). If both are long, each gets about half of max_tokens;
+    if they are short, the rest of the budget is filled with the CV text that
+    follows. If no heading is found, returns the first max_tokens of the CV.
+
+    count_tokens: pass the reranker's own counter for an exact budget, e.g.
+        count_tokens=lambda s: len(model.tokenizer.tokenize(s))
+    Without it a word-based estimate is used (may be off by ~15%).
+    """
+    count = count_tokens or _approx_tokens
+    text = clean_text(cv_text)
+    summary, skills, rest = _cv_sections(text)
+    summary_text, skills_text = " ".join(summary), " ".join(skills)
+    if not summary_text and not skills_text:
+        return _truncate(text, max_tokens, count)
+    # split the budget: a short section leaves its unused share to the other
+    if summary_text and skills_text:
+        half = max_tokens // 2
+        s_need, k_need = count(summary_text), count(skills_text)
+        s_budget = max(half, max_tokens - k_need) if s_need > half else s_need
+        parts = [_truncate(summary_text, s_budget, count)]
+        parts.append(_truncate(skills_text, max_tokens - count(parts[0]), count))
+    else:
+        parts = [_truncate(summary_text or skills_text, max_tokens, count)]
+    out = " ".join(p for p in parts if p)
+    left = max_tokens - count(out)
+    if left > 20:  # short sections: add the start of the rest of the CV
+        out = f"{out} {_truncate(rest, left - 1, count)}".strip()
+    return _truncate(out, max_tokens, count)   # joined pieces can tokenize slightly differently
 
 
 # --------------------------------------------------------------------------- #
