@@ -51,7 +51,7 @@ The paper shows that search with vectors can work better than BM25 on question a
 - **Link:** https://doi.org/10.1145/1571941.1572114
 
 The paper introduces Reciprocal Rank Fusion (RRF), a simple way to merge several ranked lists into one list. The merged list is usually better than each single list. In our project, the hybrid method uses RRF to merge the vector ranking and a keyword ranking.
-**How our use differs:** they merge many rankings from different search systems. We merge only two rankings from our own retrievers, and we do not tune RRF.
+**How our use differs:** they merge many rankings from different search systems.Our hybrid method merges two rankings (BM25 and dense), and hybrid_fused merges three (BM25, dense and the reranker); we do not tune RRF.
 
 ## 4. Reranking
 
@@ -62,7 +62,7 @@ The paper introduces Reciprocal Rank Fusion (RRF), a simple way to merge several
 - **Link:** https://arxiv.org/abs/1901.04085
 
 The paper uses BERT to re-sort the best results of a first search. This gave better results on the MS MARCO benchmark. Our hybrid_rerank method uses the same two-step idea.
-**How our use differs:** they train a large BERT model on MS MARCO. We use bge-reranker-base, a smaller ready-made model. It can read only 512 tokens, so long CVs and jobs are cut.
+**How our use differs:** they train a large BERT model on MS MARCO. We use bge-reranker-base, a smaller ready-made model.It can read only 512 tokens, so we shorten the CV and split each job into passages (see Dai & Callan below).
 
 ### Dai and Callan (2019)
 - **Title:** Deeper Text Understanding for IR with Contextual Neural Language Modeling
