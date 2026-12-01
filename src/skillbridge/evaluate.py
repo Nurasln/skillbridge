@@ -14,8 +14,8 @@ Two runs, both from src/:
         Recomputes all metrics (adds Recall@k) from the rankings an earlier run saved.
         Nothing is re-run, so the earlier numbers stay exactly as measured.
 
-    python -m skillbridge.evaluate cost --price-in X --price-out Y
-        hybrid_rerank with explanations on, for N gold CVs (default 10, 5 explanations each),
+    python -m skillbridge.evaluate cost [--method m] --price-in X --price-out Y
+        One method (default pipeline.DEFAULT_METHOD) with explanations on, for N gold CVs (default 10, 5 explanations each),
         with a pause between CVs (free-tier rate limit). Token counts come from
         explain.get_usage(); prices are USD per 1M tokens, copied by hand from Google's
         Gemini API pricing page (write the access date in the report). Without prices
@@ -201,8 +201,9 @@ def run_quality(pipeline, queries: list[dict], methods=METHODS, warmup: bool = T
 
 
 def run_cost(pipeline, queries: list[dict], pause_s: float = 20.0, warmup: bool = True,
-             sleep=time.sleep, tries: int = 3, fail_wait_s: float = 60.0) -> dict:
-    """hybrid_rerank with explanations on; token usage and end-to-end latency per query.
+             sleep=time.sleep, tries: int = 3, fail_wait_s: float = 60.0,
+             method: str = "hybrid_rerank") -> dict:
+    """`method` with explanations on; token usage and end-to-end latency per query.
 
     A CV whose explanations fail (Gemini 503 busy / 504 timeout) is retried after
     fail_wait_s, up to `tries` times. Only complete CVs (all 5 explanations) count for
@@ -211,13 +212,13 @@ def run_cost(pipeline, queries: list[dict], pause_s: float = 20.0, warmup: bool 
     """
     from . import explain
     if warmup and queries:  # model load + first API connection; tokens are reset afterwards
-        pipeline.match(queries[0]["text"], method="hybrid_rerank", with_explanations=True, strict=True)
+        pipeline.match(queries[0]["text"], method=method, with_explanations=True, strict=True)
         sleep(pause_s)
     explain.reset_usage()
     rows, failed_attempts = [], []
     for i, q in enumerate(queries):
         for attempt in range(1, tries + 1):
-            r = pipeline.match(q["text"], method="hybrid_rerank", with_explanations=True, strict=True)
+            r = pipeline.match(q["text"], method=method, with_explanations=True, strict=True)
             failed = [f for f in r.fallbacks if f.startswith("explain.")]
             if not failed:
                 break
@@ -237,7 +238,7 @@ def run_cost(pipeline, queries: list[dict], pause_s: float = 20.0, warmup: bool 
     usage = explain.get_usage()
     usage["failed_attempts"] = failed_attempts
     secs = [r["seconds"] for r in rows]
-    return {"usage": usage, "rows": rows,
+    return {"method": method, "usage": usage, "rows": rows,
             "latency_mean_s": statistics.fmean(secs) if secs else 0.0,
             "latency_median_s": statistics.median(secs) if secs else 0.0}
 
@@ -303,13 +304,14 @@ def write_cost(res: dict, out_dir: Path, price_in: float | None, price_out: floa
     per_call = res["usage"]["per_call"]
     cost = (cost_per_query(per_call, price_in, price_out)
             if price_in is not None and price_out is not None else None)
-    payload = {**_meta(), "method": "hybrid_rerank", "explanations_per_query": EXPLANATIONS_PER_QUERY,
+    payload = {**_meta(), "method": res.get("method", "hybrid_rerank"), "explanations_per_query": EXPLANATIONS_PER_QUERY,
                "n_cvs": len(res["rows"]), "usage": res["usage"],
                "latency_mean_s": res["latency_mean_s"], "latency_median_s": res["latency_median_s"],
                "price_in_usd_per_1m": price_in, "price_out_usd_per_1m": price_out,
                "cost_per_query_usd": cost, "rows": res["rows"]}
     with open(out_dir / "cost.json", "w") as f:
         json.dump(payload, f, indent=2)
+    print(f"method {payload['method']}")
     print(f"model {res['usage']['model']}: {res['usage']['calls']} calls "
           f"({res['usage']['retried']} retried) over {len(res['rows'])} CVs")
     print("mean per explanation: " + ", ".join(f"{k} {v:.1f}" for k, v in per_call.items()))
@@ -332,6 +334,7 @@ def main(argv: list[str] | None = None) -> None:
     r.add_argument("--from", dest="src", type=Path, required=True)
     r.add_argument("--tag", required=True, help="suffix for the output files, e.g. v1")
     c = sub.add_parser("cost", help="token cost and latency with explanations (uses the API)")
+    c.add_argument("--method", help="default: pipeline.DEFAULT_METHOD")
     c.add_argument("--n", type=int, default=10, help="number of gold CVs (default 10)")
     c.add_argument("--pause", type=float, default=20.0, help="seconds between CVs (default 20)")
     c.add_argument("--price-in", type=float, help="USD per 1M input tokens (Google pricing page)")
@@ -351,7 +354,7 @@ def main(argv: list[str] | None = None) -> None:
                       note=f"rescored from {args.src.name} (no re-run; latency as measured then)")
         return
 
-    from .pipeline import METHODS as PIPELINE_METHODS, Pipeline
+    from .pipeline import DEFAULT_METHOD, METHODS as PIPELINE_METHODS, Pipeline
     pipe = Pipeline()
     if pipe.fallbacks:
         raise SystemExit(f"pipeline started with fallbacks {pipe.fallbacks}; fix before measuring")
@@ -363,7 +366,10 @@ def main(argv: list[str] | None = None) -> None:
             raise SystemExit(f"unknown methods {unknown}; pipeline has {PIPELINE_METHODS}")
         write_quality(run_quality(pipe, queries, methods), args.out, args.tag)
     else:
-        res = run_cost(pipe, queries[:args.n], pause_s=args.pause)
+        method = args.method or DEFAULT_METHOD
+        if method not in PIPELINE_METHODS:
+            raise SystemExit(f"unknown method {method}; pipeline has {PIPELINE_METHODS}")
+        res = run_cost(pipe, queries[:args.n], pause_s=args.pause, method=method)
         write_cost(res, args.out, args.price_in, args.price_out)
 
 

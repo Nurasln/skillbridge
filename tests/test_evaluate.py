@@ -164,3 +164,13 @@ def test_rescore_reproduces_the_run_from_its_csv(tmp_path, monkeypatch):
     again = ev.rescore(tmp_path / "quality_per_cv.csv", QUERIES)
     for m in ("bm25", "tfidf"):
         assert again[m]["summary"] == pytest.approx(res[m]["summary"])
+
+
+def test_run_cost_uses_the_given_method(monkeypatch):
+    from skillbridge import explain
+    monkeypatch.setattr(explain, "reset_usage", lambda: None)
+    monkeypatch.setattr(explain, "get_usage", lambda: {"per_call": {}})
+    pipe = FakePipeline({"hybrid_fused": ["j1"] * 5})
+    res = ev.run_cost(pipe, QUERIES, pause_s=0, warmup=True, sleep=lambda s: None, method="hybrid_fused")
+    assert {c[1] for c in pipe.calls} == {"hybrid_fused"}
+    assert res["method"] == "hybrid_fused"
