@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1344" height="1340" viewBox="0 0 1344 1340" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b9bbb2"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7ad6"/></marker>
+  </defs>
+  <style>
+    .t{font-size:26px;font-weight:600;fill:#111}
+    .s{font-size:20px;fill:#666}
+    .h{font-size:23px;font-weight:600;fill:#111}
+    .d{font-size:20px;fill:#555}
+    .f{font-size:22px;font-weight:600;fill:#555}
+    .box{fill:#ececea;stroke:#c9cac3;stroke-width:2}
+    .ln{stroke:#b9bbb2;stroke-width:2;fill:none}
+  </style>
+  <rect width="1344" height="1340" fill="#fff"/>
+  <text x="43" y="50" class="t">Only the explanation step leaves the demo machine</text>
+  <text x="43" y="85" class="s">Local models run at fp32 (library default); models and data are downloaded once and cached</text>
+
+  <rect x="42" y="114" width="905" height="1170" rx="12" fill="#eeeeec" stroke="#dcddd7" stroke-width="2"/>
+  <text x="71" y="156" class="f">Demo machine · local, CPU or GPU</text>
+
+  <rect x="71" y="184" width="848" height="98" rx="10" class="box"/>
+  <text x="99" y="226" class="h">Streamlit interface · app.py</text>
+  <text x="99" y="256" class="d">CV uploaded as PDF or text, or pasted; shows the top 5 with explanations</text>
+
+  <path d="M530 282 V406" class="ln" marker-end="url(#g)"/>
+  <text x="545" y="318" class="d">CV text</text>
+  <path d="M830 338 V286" class="ln" marker-end="url(#g)"/>
+  <text x="845" y="318" class="d">results</text>
+
+  <rect x="71" y="340" width="848" height="920" rx="10" fill="none" stroke="#c9cac3" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="99" y="382" class="f">Pipeline.match() · pipeline.py</text>
+
+  <rect x="99" y="410" width="495" height="127" rx="10" class="box"/>
+  <text x="127" y="453" class="h">CV reading and cleaning · data.py</text>
+  <text x="127" y="482" class="d">Text from PDF or plain text</text>
+  <text x="127" y="510" class="d">E-mail, URL and phone masked</text>
+
+  <rect x="623" y="410" width="267" height="184" rx="10" class="box"/>
+  <text x="651" y="453" class="h">Job index</text>
+  <text x="651" y="482" class="d">71 postings, cleaned</text>
+  <text x="651" y="510" class="d">built at start-up</text>
+  <text x="651" y="538" class="d">BM25 + FAISS</text>
+  <text x="651" y="566" class="d">IndexFlatIP (exact)</text>
+
+  <path d="M346 537 V562" class="ln" marker-end="url(#g)"/>
+  <path d="M623 580 H598" class="ln" marker-end="url(#g)"/>
+
+  <rect x="99" y="566" width="495" height="127" rx="10" class="box"/>
+  <text x="127" y="609" class="h">Hybrid retrieval · retrieval.py</text>
+  <text x="127" y="638" class="d">BM25 + all-MiniLM-L6-v2 (fp32)</text>
+  <text x="127" y="666" class="d">Fused by RRF, k = 60 → top 20 candidates</text>
+
+  <path d="M346 693 V746" class="ln" marker-end="url(#g)"/>
+
+  <rect x="99" y="750" width="495" height="155" rx="10" class="box"/>
+  <text x="127" y="793" class="h">Reranker · rerank.py (MaxP)</text>
+  <text x="127" y="822" class="d">BAAI/bge-reranker-base (fp32)</text>
+  <text x="127" y="850" class="d">CV summary + skills (200 tokens) × each</text>
+  <text x="127" y="878" class="d">250-token posting passage; best passage wins</text>
+
+  <rect x="623" y="750" width="267" height="155" rx="10" class="box"/>
+  <text x="651" y="793" class="h">Other methods</text>
+  <text x="651" y="822" class="d">method= tfidf, bm25,</text>
+  <text x="651" y="850" class="d">dense, hybrid,</text>
+  <text x="651" y="878" class="d">hybrid_rerank</text>
+
+  <path d="M346 905 V942" class="ln" marker-end="url(#g)"/>
+  <path d="M99 630 H84 V1005 H95" class="ln" stroke-dasharray="6 5" marker-end="url(#g)"/>
+
+  <rect x="99" y="946" width="495" height="127" rx="10" fill="#e6efe4" stroke="#9fbf98" stroke-width="2"/>
+  <text x="127" y="989" class="h">RRF fusion · hybrid_fused (default)</text>
+  <text x="127" y="1018" class="d">BM25, dense and reranker ranks of the</text>
+  <text x="127" y="1046" class="d">same 20 candidates, k = 60 → top 5</text>
+
+  <rect x="623" y="946" width="267" height="127" rx="10" class="box"/>
+  <text x="651" y="989" class="h">Fallback</text>
+  <text x="651" y="1018" class="d">Reranker fails → fuse</text>
+  <text x="651" y="1046" class="d">BM25 + dense only</text>
+
+  <path d="M346 1073 V1102" class="ln" marker-end="url(#g)"/>
+
+  <rect x="99" y="1106" width="495" height="127" rx="10" class="box"/>
+  <text x="127" y="1149" class="h">Explanations · explain.py</text>
+  <text x="127" y="1178" class="d">JSON schema, temperature 0</text>
+  <text x="127" y="1206" class="d">20 s timeout, one retry</text>
+
+  <rect x="976" y="184" width="325" height="155" rx="12" fill="#fff" stroke="#c9cac3" stroke-width="2"/>
+  <text x="1004" y="226" class="h">Hugging Face Hub</text>
+  <text x="1004" y="256" class="d">Models and dataset</text>
+  <text x="1004" y="284" class="d">downloaded once,</text>
+  <text x="1004" y="312" class="d">then cached</text>
+  <path d="M1138 339 V502 H894" class="ln" stroke-dasharray="7 6" marker-end="url(#g)"/>
+
+  <rect x="976" y="1077" width="325" height="200" rx="12" fill="#fff" stroke="#e2e3de" stroke-width="2"/>
+  <text x="1004" y="1120" class="f">Google cloud</text>
+  <rect x="997" y="1148" width="283" height="98" rx="10" fill="#e5eef9" stroke="#2f7ad6" stroke-width="3"/>
+  <text x="1018" y="1190" class="h">Gemini API</text>
+  <text x="1018" y="1219" class="d">gemini-3.1-flash-lite</text>
+  <path d="M598 1183 H993" stroke="#2f7ad6" stroke-width="2.5" marker-start="url(#b)" marker-end="url(#b)"/>
+  <text x="695" y="1162" class="d">5 requests per query</text>
+</svg>
