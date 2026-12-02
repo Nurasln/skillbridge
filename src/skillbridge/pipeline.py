@@ -20,8 +20,8 @@ through one entry point:
     "bm25"           baselines.bm25_rank
     "dense"          retrieval.dense_search
     "hybrid"         retrieval.hybrid_search
-    "hybrid_rerank"  hybrid top RETRIEVE_K -> rerank.rerank   (default, the app's method)
-    "hybrid_fused"   hybrid top RETRIEVE_K, then RRF of the BM25, dense and reranker
+    "hybrid_rerank"  hybrid top RETRIEVE_K -> rerank.rerank
+    "hybrid_fused"   hybrid top RETRIEVE_K, then RRF of the BM25, dense and reranker   (default, the app's method)
                      ranks of those candidates (retrieval.rrf_fuse): the reranker
                      votes instead of replacing the hybrid order
 A method whose ranker is not implemented raises NotImplementedError: the pipeline
@@ -49,7 +49,7 @@ log = logging.getLogger(__name__)
 RETRIEVE_K = 20
 FINAL_K = 5
 METHODS = ("tfidf", "bm25", "dense", "hybrid", "hybrid_rerank", "hybrid_fused")
-DEFAULT_METHOD = "hybrid_rerank"
+DEFAULT_METHOD = "hybrid_fused"
 
 SAMPLE_JOBS = [
     {"id": "j1", "text": "Junior Python developer. Pandas, SQL, REST APIs."},

@@ -10,11 +10,11 @@ A student uploads a CV; SkillBridge ranks job postings by fit and explains each 
 1. **CV upload** (Streamlit, PDF or text)
 2. **Text extraction and cleaning**
 3. **Candidate retrieval**: BM25 + dense embeddings (FAISS), top 20
-4. **Cross-encoder reranker**: top 20 → top 5
+4. **Cross-encoder reranker + rank fusion**: the reranker scores the 20 candidates, then RRF merges the BM25, dense and reranker rankings → top 5 (default method `hybrid_fused`)
 5. **LLM explanation**: matched / missing skills
 6. **Result screen**: ranked jobs with explanation cards
 
-Baselines compared on the same test set: TF-IDF, BM25, dense, hybrid + reranker
+Methods compared on the same test set: TF-IDF, BM25, dense, hybrid, hybrid + reranker, hybrid_fused (default)
 (Recall@5, Recall@10, MRR, latency, cost).
 
 ## Setup
