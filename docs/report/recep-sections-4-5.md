@@ -9,7 +9,6 @@ Replace these sentences in the draft (the rest matches the code):
 
 - **"match() can run any of five methods (tfidf, bm25, dense, hybrid, hybrid_rerank)"** →
   "match() can run any of six methods (tfidf, bm25, dense, hybrid, hybrid_rerank, hybrid_fused). The default is hybrid_fused."
-  ⚠️ main `pipeline.py` still has `DEFAULT_METHOD = "hybrid_rerank"`. Dilara said she is changing it. Check before submitting.
 - **Indexing**, add: "CVs and postings are longer than the model's 256-token input. Each text is split into overlapping whole-word windows sized with the model's own tokenizer (at most 254 tokens plus [CLS]/[SEP], about 50 tokens overlap). Every window is embedded, and the windows are mean-pooled into one L2-normalised vector, so inner product equals cosine similarity. No window is cut by the model (0 of 1,568 windows over the limit, 306 texts checked)."
 - **Indexing**, add: "The BM25 index uses the same tokenizer as the BM25 baseline (lower-case words, English stop words removed, Unicode letters kept whole so Turkish words are not split). The BM25 inside hybrid is therefore exactly the bm25 baseline: same ranking and scores on 233/233 gold and dev CVs."
 - **Candidate retrieval**, specify: "BM25 and dense each rank max(5k, 100) postings (capped at the pool size); RRF with k = 60 fuses the two lists and keeps the top 20."
