@@ -8,6 +8,7 @@ All matching logic lives in src/skillbridge/pipeline.py; this file only shows re
 import html
 import json
 import re
+from collections import Counter
 import sys
 from pathlib import Path
 
@@ -210,6 +211,21 @@ button[kind="primary"]:hover {background: #3730a3; border-color: #3730a3;}
 /* active tab in the theme colour (selectors for old and new Streamlit tab markup) */
 .stTabs [data-baseweb="tab-highlight"], .stTabs .react-aria-SelectionIndicator {background-color: #4338ca !important;}
 .stTabs [aria-selected="true"], .stTabs [aria-selected="true"] p {color: #4338ca;}
+.sb-gap {padding: .8rem 1rem; border-radius: 12px; margin: .4rem 0 1rem;
+          border: 1px solid rgba(128,128,128,.22);}
+.sb-count {font-size: .72rem; font-weight: 700; opacity: .75; margin-left: .3rem;}
+.sb-row {display: flex; align-items: center; gap: .6rem; padding: .5rem .2rem;
+         border-bottom: 1px solid rgba(128,128,128,.15);}
+.sb-row:last-child {border-bottom: none;}
+.sb-mini {flex: 0 0 auto; width: 1.6rem; height: 1.6rem; border-radius: 50%; font-size: .8rem;
+          display: flex; align-items: center; justify-content: center; font-weight: 700;
+          background: rgba(67,56,202,.12); color: #4338ca;}
+.sb-row-title {flex: 1 1 auto; line-height: 1.25;}
+.sb-move {flex: 0 0 auto; font-size: .75rem; font-weight: 700; padding: .1rem .45rem; border-radius: 6px;}
+.sb-move.up {color: #15803d; background: rgba(34,197,94,.14);}
+.sb-move.down {color: #b91c1c; background: rgba(239,68,68,.10);}
+.sb-move.same {opacity: .55;}
+.sb-move.new {color: #92400e; background: rgba(245,158,11,.18);}
 .sb-empty {text-align: center; padding: 3rem 1rem; opacity: .6;
            border: 2px dashed rgba(128,128,128,.3); border-radius: 14px;}
 </style>
@@ -310,6 +326,137 @@ def show_cv_preview(text: str, source: str) -> None:
             st.text(text[:6000] + ("\n\n[...]" if len(text) > 6000 else ""))
 
 
+def total_time(timings: dict) -> float | None:
+    """Wall time of one match(). pipeline adds a "total" entry next to the steps;
+    summing every entry would count the steps twice."""
+    if not timings:
+        return None
+    return timings.get("total", sum(timings.values()))
+
+
+def skill_counts(matches: list[dict], key: str) -> list[tuple[str, int]]:
+    """How many of the shown jobs list each skill under explanation[key].
+    Case and spacing are ignored ('sql', 'SQL ' -> one skill); the first spelling is shown."""
+    counts, shown = Counter(), {}
+    for job in matches:
+        seen = set()
+        for skill in (job.get("explanation") or {}).get(key) or []:
+            k = " ".join(str(skill).lower().split())
+            if k and k not in seen:  # count a job once even if the LLM repeats a skill
+                seen.add(k)
+                counts[k] += 1
+                shown.setdefault(k, str(skill).strip())
+    return [(shown[k], n) for k, n in counts.most_common()]
+
+
+def counted_chips(items: list[tuple[str, int]], kind: str, total: int, limit: int = 8) -> str:
+    if not items:
+        return '<span class="sb-none">none</span>'
+    return "".join(f'<span class="sb-chip {kind}">{esc(name)}'
+                   f'<span class="sb-count">{n}/{total}</span></span>'
+                   for name, n in items[:limit])
+
+
+def show_skill_gap(matches: list[dict]) -> None:
+    """Skills summed over the top matches: what to learn next, and the strengths to stress."""
+    missing = skill_counts(matches, "missing")
+    matched = skill_counts(matches, "matched")
+    if not missing and not matched:
+        return
+    n = len(matches)
+    st.markdown(
+        '<div class="sb-gap">'
+        f'<div class="sb-label">📚 SKILLS TO LEARN NEXT · missing in how many of your top {n} jobs</div>'
+        + counted_chips(missing, "miss", n)
+        + '<div class="sb-label" style="margin-top:.6rem">💪 YOUR STRONGEST SKILLS · '
+        "matched in how many jobs</div>"
+        + counted_chips(matched, "ok", n)
+        + "</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def move_badge(job_id, rank: int, other_ranks: dict) -> str:
+    """Rank change of a job compared with the other method's list."""
+    if job_id not in other_ranks:
+        return '<span class="sb-move new">NEW</span>'
+    d = other_ranks[job_id] - rank
+    if d > 0:
+        return f'<span class="sb-move up">▲ {d}</span>'
+    if d < 0:
+        return f'<span class="sb-move down">▼ {-d}</span>'
+    return '<span class="sb-move same">=</span>'
+
+
+def ranked_list(matches: list[dict], other_ranks: dict | None = None) -> str:
+    rows = []
+    for rank, job in enumerate(matches, start=1):
+        title = esc(job.get("title") or job.get("id", "Job"))
+        company = job.get("company")
+        sub = f'<div class="sb-company">{esc(company)}</div>' if company else ""
+        badge = move_badge(job.get("id"), rank, other_ranks) if other_ranks is not None else ""
+        rows.append(f'<div class="sb-row"><div class="sb-mini">{rank}</div>'
+                    f'<div class="sb-row-title">{title}{sub}</div>{badge}</div>')
+    return "".join(rows) or '<span class="sb-none">no results</span>'
+
+
+def run_method(text: str, m: str) -> dict:
+    """One ranking without LLM explanations (fast and free). Never raises."""
+    try:
+        r = get_pipeline().match(text, method=m, with_explanations=False)
+    except NotImplementedError:
+        return {"error": f"'{method_label(m)}' is not implemented yet."}
+    return {"matches": r.matches, "time": total_time(r.timings), "fallbacks": r.fallbacks}
+
+
+def show_compare(text: str) -> None:
+    st.subheader("Compare two methods on your CV")
+    st.caption("Ranks only, without LLM explanations, so it is fast and costs nothing. "
+               "Badges on the right show how each job moved compared with method A.")
+    if not text.strip():
+        st.info("Add a CV in the 🎯 Match tab first (upload, paste or a demo).")
+        return
+
+    default_a = "bm25" if "bm25" in METHODS else METHODS[0]
+    c1, c2 = st.columns(2)
+    m_a = c1.selectbox("Method A", METHODS, index=METHODS.index(default_a),
+                       format_func=method_label, key="cmp_a")
+    m_b = c2.selectbox("Method B", METHODS, index=METHODS.index(DEFAULT_METHOD),
+                       format_func=method_label, key="cmp_b")
+    if st.button("Compare", type="primary", disabled=(m_a == m_b)):
+        with st.spinner("Ranking with both methods..."):
+            st.session_state["compare"] = {"a": m_a, "b": m_b, "text": text,
+                                           "ra": run_method(text, m_a), "rb": run_method(text, m_b)}
+    if m_a == m_b:
+        st.caption("Pick two different methods.")
+
+    cmp = st.session_state.get("compare")
+    if not cmp:
+        return
+    if cmp["text"] != text:
+        st.caption("⚠️ The CV changed since this comparison; press Compare again.")
+    ra, rb = cmp["ra"], cmp["rb"]
+    ranks_a = {j.get("id"): i for i, j in enumerate(ra.get("matches", []), start=1)}
+    ranks_b = {j.get("id"): i for i, j in enumerate(rb.get("matches", []), start=1)}
+    if "matches" in ra and "matches" in rb:
+        common = len(set(ranks_a) & set(ranks_b))
+        k = max(len(ranks_a), len(ranks_b))
+        st.markdown(f"**{common} of {k}** jobs appear in both top lists.")
+
+    for col, label, m, r, other in ((c1, "A", cmp["a"], ra, None), (c2, "B", cmp["b"], rb, ranks_a)):
+        with col:
+            with st.container(border=True):
+                st.markdown(f"**{label} · {esc(method_label(m))}**")
+                if "error" in r:
+                    st.error(r["error"])
+                    continue
+                st.markdown(ranked_list(r["matches"], other), unsafe_allow_html=True)
+                if r["time"] is not None:
+                    st.caption(f"{r['time']*1000:.0f} ms")
+                if r["fallbacks"]:
+                    st.warning("Fallbacks: " + "; ".join(r["fallbacks"]))
+
+
 # ---------------------------------------------------------------- page
 st.set_page_config(page_title="SkillBridge", page_icon="🎯", layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
@@ -332,7 +479,9 @@ with st.sidebar:
     st.divider()
     st.caption("SWE015 · Topic 10: Semantic Search and Matching")
 
-tab_match, tab_eval, tab_about = st.tabs(["🎯 Match", "📊 Evaluation", "ℹ️ How it works"])
+tab_match, tab_compare, tab_eval, tab_about = st.tabs(
+    ["🎯 Match", "⚖️ Compare", "📊 Evaluation", "ℹ️ How it works"]
+)
 
 with tab_match:
     left, right = st.columns([2, 3], gap="large")
@@ -391,7 +540,7 @@ with tab_match:
         else:
             matches = result.matches
             n_matched = sum(len((j.get("explanation") or {}).get("matched") or []) for j in matches)
-            total = sum(result.timings.values()) if result.timings else None
+            total = total_time(result.timings)
             m1, m2, m3 = st.columns(3)
             m1.metric("Matches", len(matches))
             m2.metric("Skills matched", n_matched)
@@ -405,6 +554,7 @@ with tab_match:
                 )
             if not matches:
                 st.info("No matching jobs found for this CV.")
+            show_skill_gap(matches)
 
             scores = [j["score"] for j in matches if isinstance(j.get("score"), (int, float))]
             fits = relative_fit(scores) if len(scores) == len(matches) else [1.0] * len(matches)
@@ -415,6 +565,9 @@ with tab_match:
             usage = usage_text(st.session_state.get("usage", {}))
             if usage:
                 st.caption(usage)
+
+with tab_compare:
+    show_compare(text if not upload_error else "")
 
 with tab_eval:
     st.subheader("How the methods compare")
