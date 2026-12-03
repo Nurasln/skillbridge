@@ -1,0 +1,49 @@
+{
+  "run_at_utc": "2026-12-03T06:40:23+00:00",
+  "git_commit": "53eb4f2",
+  "device": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 10,
+    "python": "3.13.6",
+    "cpu_model": "Apple M4",
+    "ram_bytes": "17179869184",
+    "torch": "2.15.0",
+    "torch_device": "mps"
+  },
+  "source": "quality_per_cv.csv",
+  "labels": "data/gold/gold_labels.csv",
+  "methods": {
+    "tfidf": {
+      "n_cvs": 40,
+      "unjudged@5": 0.33,
+      "unjudged@10": 0.41500000000000004
+    },
+    "bm25": {
+      "n_cvs": 40,
+      "unjudged@5": 0.10500000000000001,
+      "unjudged@10": 0.36750000000000005
+    },
+    "dense": {
+      "n_cvs": 40,
+      "unjudged@5": 0.15,
+      "unjudged@10": 0.35750000000000004
+    },
+    "hybrid": {
+      "n_cvs": 40,
+      "unjudged@5": 0.12000000000000002,
+      "unjudged@10": 0.3325
+    },
+    "hybrid_rerank": {
+      "n_cvs": 40,
+      "unjudged@5": 0.43,
+      "unjudged@10": 0.47000000000000003
+    },
+    "hybrid_fused": {
+      "n_cvs": 40,
+      "unjudged@5": 0.14500000000000002,
+      "unjudged@10": 0.32
+    }
+  }
+}
