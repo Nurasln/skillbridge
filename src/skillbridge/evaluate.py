@@ -21,6 +21,12 @@ Two runs, both from src/:
         Gemini API pricing page (write the access date in the report). Without prices
         only the token counts are reported.
 
+    python -m skillbridge.evaluate pool --from ../results/quality_per_cv.csv
+        Pool bias check, no re-run: share of each method's top k that no reviewer
+        labelled (unjudged@5/10). The gold pool came from the BM25 and dense top 5,
+        and an unjudged job counts as not Good Fit, so a method that surfaces many
+        unjudged jobs is under-scored. Writes results/pool_bias.{json,md}.
+
 Outputs go to results/ (repo root): CSV/JSON with every number plus the device the run
 was made on, and per-CV rankings for picking a failure example. Every number in the
 report must come from these files.
@@ -29,6 +35,7 @@ Metric definitions (all on the top 10 returned jobs, averaged over CVs):
     Hit@k    = 1 if any Good Fit job is in the top k, else 0
     Recall@k = (Good Fit jobs in the top k) / (all Good Fit jobs of that CV)
     MRR@10   = 1 / rank of the first Good Fit job (0 if none in the top 10)
+    Unjudged@k = share of the top k with no gold label for that CV (pool command)
 """
 
 from __future__ import annotations
@@ -86,6 +93,14 @@ def first_relevant_rank(ranked_ids: list, relevant_ids: set) -> int | None:
         if job_id in relevant_ids:
             return rank
     return None
+
+
+def unjudged_at_k(ranked_ids: list, judged_ids: set, k: int) -> float:
+    """Share of the top k that has no gold label (0.0 for an empty list)."""
+    top = ranked_ids[:k]
+    if not top:
+        return 0.0
+    return sum(1 for job_id in top if job_id not in judged_ids) / len(top)
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -259,6 +274,44 @@ def rescore(per_cv_csv: Path, queries: list[dict]) -> dict:
     return out
 
 
+GOLD_LABELS = REPO_ROOT / "data" / "gold" / "gold_labels.csv"
+
+
+def pool_bias(per_cv_csv: Path, labels_csv: Path = GOLD_LABELS, ks=(5, 10)) -> dict:
+    """Mean unjudged@k per method, from the rankings an earlier quality run saved."""
+    judged: dict[str, set] = {}
+    with open(labels_csv, newline="") as f:
+        for rec in csv.DictReader(f):
+            judged.setdefault(rec["cv_id"], set()).add(rec["job_id"])
+    per_method: dict[str, list] = {}
+    with open(per_cv_csv, newline="") as f:
+        for rec in csv.DictReader(f):
+            if rec["cv_id"] not in judged:
+                raise SystemExit(f"{rec['cv_id']} has no gold labels; wrong file?")
+            ids = rec["top10"].split()
+            per_method.setdefault(rec["method"], []).append(
+                {f"unjudged@{k}": unjudged_at_k(ids, judged[rec["cv_id"]], k) for k in ks})
+    return {m: {"n_cvs": len(rows),
+                **{f"unjudged@{k}": statistics.fmean(r[f"unjudged@{k}"] for r in rows) for k in ks}}
+            for m, rows in per_method.items()}
+
+
+def write_pool(res: dict, out_dir: Path, src_name: str) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    meta = _meta()
+    with open(out_dir / "pool_bias.json", "w") as f:
+        json.dump({**meta, "source": src_name, "labels": "data/gold/gold_labels.csv",
+                   "methods": res}, f, indent=2)
+    lines = [f"Source: {src_name} (no re-run); labels data/gold/gold_labels.csv; "
+             f"commit {meta['git_commit']}; {meta['run_at_utc']}", "",
+             "Share of the top k with no gold label (counted as not Good Fit in every metric).", "",
+             "| Method | Unjudged@5 | Unjudged@10 | CVs |", "|---|---|---|---|"]
+    for m, s in res.items():
+        lines.append(f"| {m} | {s['unjudged@5']:.3f} | {s['unjudged@10']:.3f} | {s['n_cvs']} |")
+    (out_dir / "pool_bias.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
 # --------------------------------------------------------------------------- #
 # Output
 # --------------------------------------------------------------------------- #
@@ -333,18 +386,24 @@ def main(argv: list[str] | None = None) -> None:
     r = sub.add_parser("rescore", help="recompute metrics from an earlier run's per-CV CSV")
     r.add_argument("--from", dest="src", type=Path, required=True)
     r.add_argument("--tag", required=True, help="suffix for the output files, e.g. v1")
+    pb = sub.add_parser("pool", help="unjudged@k per method from an earlier run's per-CV CSV")
+    pb.add_argument("--from", dest="src", type=Path, required=True)
     c = sub.add_parser("cost", help="token cost and latency with explanations (uses the API)")
     c.add_argument("--method", help="default: pipeline.DEFAULT_METHOD")
     c.add_argument("--n", type=int, default=10, help="number of gold CVs (default 10)")
     c.add_argument("--pause", type=float, default=20.0, help="seconds between CVs (default 20)")
     c.add_argument("--price-in", type=float, help="USD per 1M input tokens (Google pricing page)")
     c.add_argument("--price-out", type=float, help="USD per 1M output tokens (Google pricing page)")
-    for p in (q, r, c):
+    for p in (q, r, pb, c):
         p.add_argument("--out", type=Path, default=RESULTS_DIR)
         p.add_argument("--allow-unverified", action="store_true",
                        help="debug only: run on the original labels if gold_labels.csv is missing")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+
+    if args.cmd == "pool":  # reads files only: no models, no API
+        write_pool(pool_bias(args.src), args.out, args.src.name)
+        return
 
     queries = gold_queries(require_verified=not args.allow_unverified)
     log.info("%d gold CVs with at least one Good Fit", len(queries))

@@ -174,3 +174,21 @@ def test_run_cost_uses_the_given_method(monkeypatch):
     res = ev.run_cost(pipe, QUERIES, pause_s=0, warmup=True, sleep=lambda s: None, method="hybrid_fused")
     assert {c[1] for c in pipe.calls} == {"hybrid_fused"}
     assert res["method"] == "hybrid_fused"
+
+
+def test_unjudged_at_k():
+    assert ev.unjudged_at_k(["a", "b", "c", "d"], {"a", "c"}, 4) == 0.5
+    assert ev.unjudged_at_k(["a", "x"], {"a"}, 1) == 0.0
+    assert ev.unjudged_at_k([], {"a"}, 5) == 0.0
+
+
+def test_pool_bias_from_saved_rankings(tmp_path):
+    labels = tmp_path / "gold.csv"
+    labels.write_text("cv_id,job_id,judgement\ncv1,j1,Good Fit\ncv1,j2,No Fit\n"
+                      "cv2,j3,Good Fit\n")
+    per_cv = tmp_path / "per_cv.csv"
+    per_cv.write_text("method,cv_id,top10\nbm25,cv1,j1 j2 j9 j8 j7\nbm25,cv2,j3 j1 j9 j8 j7\n")
+    res = ev.pool_bias(per_cv, labels, ks=(1, 5))
+    assert res["bm25"]["n_cvs"] == 2
+    assert res["bm25"]["unjudged@1"] == 0.0
+    assert res["bm25"]["unjudged@5"] == pytest.approx((3 / 5 + 4 / 5) / 2)
