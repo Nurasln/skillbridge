@@ -5,6 +5,7 @@ Run: streamlit run app.py
 All matching logic lives in src/skillbridge/pipeline.py; this file only shows results.
 """
 
+import html
 import json
 import re
 import sys
@@ -21,8 +22,8 @@ from skillbridge.pipeline import DEFAULT_METHOD, METHODS, Pipeline, read_cv  # n
 RESULTS_DIR = ROOT / "results"
 DEMO_DIR = ROOT / "data" / "demo"
 DEMO_CVS = {
-    "Demo CV (English)": "cv_normal_en.txt",
-    "Demo CV (Turkish, hard)": "cv_hard_tr.txt",
+    "English demo": "cv_normal_en.txt",
+    "Turkish demo (hard)": "cv_hard_tr.txt",
 }
 
 # Display names only. "(default)" is added automatically from DEFAULT_METHOD.
@@ -169,73 +170,196 @@ def load_demo(filename: str) -> None:
         st.session_state["demo_error"] = f"Demo file not found: data/demo/{filename}"
 
 
-st.title("SkillBridge")
-st.caption("Explainable CV–job matching")
+# ---------------------------------------------------------------- presentation
+# Everything below only changes how results look; the calls into the pipeline
+# (get_pipeline().match, read_cv, explain.get_usage) are the same as before.
 
-method = st.sidebar.selectbox(
-    "Matching method",
-    options=METHODS,
-    index=METHODS.index(DEFAULT_METHOD),
-    format_func=method_label,
+CSS = """
+<style>
+.block-container {padding-top: 2rem; max-width: 1200px;}
+.sb-hero {padding: 1.4rem 1.6rem; border-radius: 14px; margin-bottom: 1.2rem;
+          background: linear-gradient(120deg, #1e3a8a 0%, #4338ca 55%, #6d28d9 100%);
+          color: #fff;}
+.sb-hero h1 {color: #fff; margin: 0; padding: 0; font-size: 2.1rem; letter-spacing: -0.5px;}
+.sb-hero p {margin: .35rem 0 0; opacity: .85; font-size: 1rem;}
+.sb-step {font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+          opacity: .6; margin: .2rem 0 .4rem;}
+.sb-card-head {display: flex; align-items: center; gap: .75rem; margin-bottom: .35rem;}
+.sb-rank {flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+          display: flex; align-items: center; justify-content: center;
+          font-weight: 700; background: #4338ca; color: #fff;}
+.sb-rank.top {background: linear-gradient(135deg, #f59e0b, #d97706);}
+.sb-title {font-size: 1.12rem; font-weight: 650; line-height: 1.25;}
+.sb-company {font-size: .85rem; opacity: .65;}
+.sb-bar {height: 8px; border-radius: 6px; background: rgba(128,128,128,.18); overflow: hidden;}
+.sb-bar > div {height: 100%; border-radius: 6px; background: linear-gradient(90deg, #6366f1, #22c55e);}
+.sb-barlabel {display: flex; justify-content: space-between; font-size: .78rem;
+              opacity: .7; margin: .15rem 0 .6rem;}
+.sb-summary {margin: .2rem 0 .7rem; line-height: 1.5;}
+.sb-label {font-size: .78rem; font-weight: 700; opacity: .7; margin: .3rem 0 .25rem;}
+.sb-chip {display: inline-block; padding: .18rem .6rem; margin: 0 .3rem .35rem 0;
+          border-radius: 999px; font-size: .82rem; font-weight: 500;}
+.sb-chip.ok {background: rgba(34,197,94,.14); color: #15803d; border: 1px solid rgba(34,197,94,.35);}
+.sb-chip.miss {background: rgba(239,68,68,.10); color: #b91c1c; border: 1px solid rgba(239,68,68,.30);}
+.sb-none {font-size: .82rem; opacity: .55;}
+button[kind="primary"] {background: #4338ca; border-color: #4338ca;}
+button[kind="primary"]:hover {background: #3730a3; border-color: #3730a3;}
+.sb-empty {text-align: center; padding: 3rem 1rem; opacity: .6;
+           border: 2px dashed rgba(128,128,128,.3); border-radius: 14px;}
+</style>
+"""
+
+
+def esc(s) -> str:
+    """LLM output and job text go into HTML, so always escape them."""
+    return html.escape(str(s))
+
+
+def chips(items, kind: str) -> str:
+    if not items:
+        return '<span class="sb-none">none</span>'
+    return "".join(f'<span class="sb-chip {kind}">{esc(i)}</span>' for i in items)
+
+
+def relative_fit(scores: list[float]) -> list[float]:
+    """Bar width per match, relative to the shown matches (0.35 .. 1.0).
+    Raw scores are not comparable across methods (RRF, cosine, cross-encoder
+    logits), so the bar only shows the order and gaps within one result list."""
+    if not scores:
+        return []
+    hi, lo = max(scores), min(scores)
+    if hi == lo:
+        return [1.0] * len(scores)
+    return [0.35 + 0.65 * (s - lo) / (hi - lo) for s in scores]
+
+
+def render_match(rank: int, job: dict, fit: float) -> None:
+    exp = job.get("explanation") or {}
+    matched, missing = exp.get("matched") or [], exp.get("missing") or []
+    summary = exp.get("summary") or ""
+    title = job.get("title") or job.get("id", "Job")
+    company = job.get("company")
+    score = job.get("score")
+
+    rank_cls = "sb-rank top" if rank == 1 else "sb-rank"
+    head = (f'<div class="sb-card-head"><div class="{rank_cls}">{rank}</div>'
+            f'<div><div class="sb-title">{esc(title)}</div>')
+    if company:
+        head += f'<div class="sb-company">{esc(company)}</div>'
+    head += "</div></div>"
+    if isinstance(score, (int, float)):
+        head += (f'<div class="sb-bar"><div style="width:{fit * 100:.0f}%"></div></div>'
+                 f'<div class="sb-barlabel"><span>Relative fit</span>'
+                 f'<span>score {score:.3f}</span></div>')
+
+    with st.container(border=True):
+        st.markdown(head, unsafe_allow_html=True)
+        if summary or matched or missing:
+            if summary:
+                st.markdown(f'<div class="sb-summary">{esc(summary)}</div>', unsafe_allow_html=True)
+            c1, c2 = st.columns(2)
+            c1.markdown(f'<div class="sb-label">✓ MATCHED SKILLS ({len(matched)})</div>'
+                        + chips(matched, "ok"), unsafe_allow_html=True)
+            c2.markdown(f'<div class="sb-label">✗ MISSING SKILLS ({len(missing)})</div>'
+                        + chips(missing, "miss"), unsafe_allow_html=True)
+        else:
+            st.caption("Explanation unavailable (see the warning above)")
+        with st.expander("Job posting"):
+            st.write(job.get("text", ""))
+
+
+# ---------------------------------------------------------------- page
+st.set_page_config(page_title="SkillBridge", page_icon="🎯", layout="wide")
+st.markdown(CSS, unsafe_allow_html=True)
+st.markdown(
+    '<div class="sb-hero"><h1>🎯 SkillBridge</h1>'
+    "<p>Upload your CV, get the best-fitting job postings, and see exactly which "
+    "skills match and which are missing.</p></div>",
+    unsafe_allow_html=True,
 )
-st.sidebar.caption(METHOD_HELP.get(method, ""))
 
-uploaded = st.file_uploader("Upload your CV (PDF or text)", type=["pdf", "txt"])
+with st.sidebar:
+    st.header("Settings")
+    method = st.selectbox(
+        "Matching method",
+        options=METHODS,
+        index=METHODS.index(DEFAULT_METHOD),
+        format_func=method_label,
+    )
+    st.caption(METHOD_HELP.get(method, ""))
+    st.divider()
+    st.caption("SWE015 · Topic 10: Semantic Search and Matching")
 
-demo_cols = st.columns(len(DEMO_CVS))
-for col, (label, filename) in zip(demo_cols, DEMO_CVS.items()):
-    col.button(label, on_click=load_demo, args=(filename,), use_container_width=True)
-if "demo_error" in st.session_state:
-    st.error(st.session_state["demo_error"])
+left, right = st.columns([2, 3], gap="large")
 
-cv_text = st.text_area("...or paste your CV text", height=200, key="cv_text")
+with left:
+    st.markdown('<div class="sb-step">1 · Your CV</div>', unsafe_allow_html=True)
+    uploaded = st.file_uploader("Upload your CV (PDF or text)", type=["pdf", "txt"])
 
-if st.button("Find matching jobs"):
-    try:
-        text = read_cv(uploaded) if uploaded else cv_text
-    except ValueError as e:  # scanned or encrypted PDF, etc.
-        st.error(str(e))
-        st.stop()
-    if not text.strip():
-        st.warning("Please upload or paste a CV.")
-        st.stop()
-    try:
-        usage_before = read_usage()
-        st.session_state["result"] = get_pipeline().match(text, method=method)
-        st.session_state["usage"] = usage_delta(usage_before, read_usage())
-        st.session_state["used_method"] = method
-    except NotImplementedError:
-        st.session_state.pop("result", None)
-        st.error(f"'{method_label(method)}' is not implemented yet. Pick another method.")
+    st.caption("No CV at hand? Try a demo:")
+    demo_cols = st.columns(len(DEMO_CVS))
+    for col, (label, filename) in zip(demo_cols, DEMO_CVS.items()):
+        col.button(label, on_click=load_demo, args=(filename,), use_container_width=True)
+    if "demo_error" in st.session_state:
+        st.error(st.session_state["demo_error"])
 
-result = st.session_state.get("result")
-if result:
-    st.caption(f"Method: {method_label(st.session_state['used_method'])}")
+    cv_text = st.text_area("...or paste your CV text", height=220, key="cv_text")
 
-    if result.fallbacks:
-        st.warning(
-            "Some modules are using fallbacks, so these results may not reflect the full pipeline:\n\n"
-            + "\n".join(f"- {f}" for f in result.fallbacks)
+    st.markdown('<div class="sb-step">2 · Match</div>', unsafe_allow_html=True)
+    if st.button("Find matching jobs", type="primary", use_container_width=True):
+        try:
+            text = read_cv(uploaded) if uploaded else cv_text
+        except ValueError as e:  # scanned or encrypted PDF, etc.
+            st.error(str(e))
+            st.stop()
+        if not text.strip():
+            st.warning("Please upload or paste a CV.")
+            st.stop()
+        try:
+            with st.spinner("Ranking jobs and writing explanations..."):
+                usage_before = read_usage()
+                st.session_state["result"] = get_pipeline().match(text, method=method)
+                st.session_state["usage"] = usage_delta(usage_before, read_usage())
+                st.session_state["used_method"] = method
+        except NotImplementedError:
+            st.session_state.pop("result", None)
+            st.error(f"'{method_label(method)}' is not implemented yet. Pick another method.")
+
+with right:
+    st.markdown('<div class="sb-step">3 · Your best matches</div>', unsafe_allow_html=True)
+    result = st.session_state.get("result")
+    if not result:
+        st.markdown(
+            '<div class="sb-empty">📄<br><br>Upload or paste a CV and press '
+            "<b>Find matching jobs</b>.<br>Your top matches will appear here.</div>",
+            unsafe_allow_html=True,
         )
+    else:
+        matches = result.matches
+        n_matched = sum(len((j.get("explanation") or {}).get("matched") or []) for j in matches)
+        total = sum(result.timings.values()) if result.timings else None
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Matches", len(matches))
+        m2.metric("Skills matched", n_matched)
+        m3.metric("Time", f"{total:.1f} s" if total is not None else "–")
+        st.caption(f"Method: {method_label(st.session_state['used_method'])}")
 
-    for rank, job in enumerate(result.matches, start=1):
-        exp = job["explanation"]
-        with st.container(border=True):
-            st.markdown(f"**#{rank} · {job.get('title', job['id'])}** · score {job['score']:.3f}")
-            st.write(job["text"][:500])
-            if exp["summary"] or exp["matched"] or exp["missing"]:
-                if exp["summary"]:
-                    st.write(exp["summary"])
-                if exp["matched"]:
-                    st.markdown("✅ " + ", ".join(exp["matched"]))
-                if exp["missing"]:
-                    st.markdown("❌ " + ", ".join(exp["missing"]))
-            else:
-                st.caption("Explanation unavailable (see the warning above)")
+        if result.fallbacks:
+            st.warning(
+                "Some modules are using fallbacks, so these results may not reflect the full pipeline:\n\n"
+                + "\n".join(f"- {f}" for f in result.fallbacks)
+            )
+        if not matches:
+            st.info("No matching jobs found for this CV.")
 
-    st.caption(" · ".join(f"{k} {v*1000:.0f} ms" for k, v in result.timings.items()))
-    usage = usage_text(st.session_state.get("usage", {}))
-    if usage:
-        st.caption(usage)
+        scores = [j["score"] for j in matches if isinstance(j.get("score"), (int, float))]
+        fits = relative_fit(scores) if len(scores) == len(matches) else [1.0] * len(matches)
+        for rank, (job, fit) in enumerate(zip(matches, fits), start=1):
+            render_match(rank, job, fit)
+
+        st.caption(" · ".join(f"{k} {v*1000:.0f} ms" for k, v in result.timings.items()))
+        usage = usage_text(st.session_state.get("usage", {}))
+        if usage:
+            st.caption(usage)
 
 show_evaluation()
