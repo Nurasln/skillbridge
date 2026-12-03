@@ -152,14 +152,15 @@ def show_evaluation():
         })
     cost = cost_line(load_json("cost.json"))
     if not rows and not cost:
+        st.info("No evaluation results yet. Run evaluate.py to create "
+                "results/quality.json and results/cost.json.")
         return
-    with st.expander("Evaluation"):
-        if rows:
-            st.dataframe(rows, hide_index=True, use_container_width=True)
-            st.caption("Latency: mean seconds per query, without explanations.")
-        if cost:
-            st.markdown(cost.replace("$", "\\$"))
-        st.caption("From results/quality.json and results/cost.json (evaluate.py runs).")
+    if rows:
+        st.dataframe(rows, hide_index=True, use_container_width=True)
+        st.caption("Latency: mean seconds per query, without explanations.")
+    if cost:
+        st.markdown(cost.replace("$", "\\$"))
+    st.caption("From results/quality.json and results/cost.json (evaluate.py runs).")
 
 
 def load_demo(filename: str) -> None:
@@ -204,6 +205,11 @@ CSS = """
 .sb-none {font-size: .82rem; opacity: .55;}
 button[kind="primary"] {background: #4338ca; border-color: #4338ca;}
 button[kind="primary"]:hover {background: #3730a3; border-color: #3730a3;}
+.sb-source {font-size: .85rem; padding: .5rem .75rem; margin: .3rem 0 .5rem;
+             border-left: 3px solid #4338ca; background: rgba(67,56,202,.07); border-radius: 4px;}
+/* active tab in the theme colour (selectors for old and new Streamlit tab markup) */
+.stTabs [data-baseweb="tab-highlight"], .stTabs .react-aria-SelectionIndicator {background-color: #4338ca !important;}
+.stTabs [aria-selected="true"], .stTabs [aria-selected="true"] p {color: #4338ca;}
 .sb-empty {text-align: center; padding: 3rem 1rem; opacity: .6;
            border: 2px dashed rgba(128,128,128,.3); border-radius: 14px;}
 </style>
@@ -268,6 +274,42 @@ def render_match(rank: int, job: dict, fit: float) -> None:
             st.write(job.get("text", ""))
 
 
+MIN_CV_WORDS = 50  # below this the extraction probably failed (scanned PDF, image-only CV)
+
+
+def word_count(text: str) -> int:
+    return len(text.split())
+
+
+def extracted_upload(uploaded) -> tuple[str, str | None]:
+    """(text, error) for the uploaded file, extracted once per file.
+    Streamlit reruns the script on every click; the cache keeps a large PDF from
+    being parsed again each time."""
+    key = (uploaded.name, uploaded.size, getattr(uploaded, "file_id", None))
+    cached = st.session_state.get("upload_cache")
+    if cached and cached[0] == key:
+        return cached[1], cached[2]
+    try:
+        text, error = read_cv(uploaded), None
+    except ValueError as e:  # scanned or encrypted PDF, unsupported file, etc.
+        text, error = "", str(e)
+    st.session_state["upload_cache"] = (key, text, error)
+    return text, error
+
+
+def show_cv_preview(text: str, source: str) -> None:
+    """What the pipeline will actually read, so a bad extraction is visible before matching."""
+    words = word_count(text)
+    st.markdown(f'<div class="sb-source">Using <b>{esc(source)}</b> · '
+                f'{words:,} words · {len(text):,} characters</div>', unsafe_allow_html=True)
+    if 0 < words < MIN_CV_WORDS:
+        st.warning(f"Only {words} words were found. If this is a scanned PDF, "
+                   "paste the CV text instead.")
+    with st.expander("Preview extracted text"):
+        with st.container(height=280):  # scrolls instead of pushing the page down
+            st.text(text[:6000] + ("\n\n[...]" if len(text) > 6000 else ""))
+
+
 # ---------------------------------------------------------------- page
 st.set_page_config(page_title="SkillBridge", page_icon="🎯", layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
@@ -290,76 +332,107 @@ with st.sidebar:
     st.divider()
     st.caption("SWE015 · Topic 10: Semantic Search and Matching")
 
-left, right = st.columns([2, 3], gap="large")
+tab_match, tab_eval, tab_about = st.tabs(["🎯 Match", "📊 Evaluation", "ℹ️ How it works"])
 
-with left:
-    st.markdown('<div class="sb-step">1 · Your CV</div>', unsafe_allow_html=True)
-    uploaded = st.file_uploader("Upload your CV (PDF or text)", type=["pdf", "txt"])
+with tab_match:
+    left, right = st.columns([2, 3], gap="large")
 
-    st.caption("No CV at hand? Try a demo:")
-    demo_cols = st.columns(len(DEMO_CVS))
-    for col, (label, filename) in zip(demo_cols, DEMO_CVS.items()):
-        col.button(label, on_click=load_demo, args=(filename,), use_container_width=True)
-    if "demo_error" in st.session_state:
-        st.error(st.session_state["demo_error"])
+    with left:
+        st.markdown('<div class="sb-step">1 · Your CV</div>', unsafe_allow_html=True)
+        uploaded = st.file_uploader("Upload your CV (PDF, DOCX or text)", type=["pdf", "docx", "txt"])
 
-    cv_text = st.text_area("...or paste your CV text", height=220, key="cv_text")
+        if uploaded:
+            text, upload_error = extracted_upload(uploaded)
+            if upload_error:
+                st.error(upload_error)
+            else:
+                show_cv_preview(text, uploaded.name)
+            st.caption("The uploaded file is used. Remove it (✕) to paste text instead.")
+        else:
+            st.caption("No CV at hand? Try a demo:")
+            demo_cols = st.columns(len(DEMO_CVS))
+            for col, (label, filename) in zip(demo_cols, DEMO_CVS.items()):
+                col.button(label, on_click=load_demo, args=(filename,), use_container_width=True)
+            if "demo_error" in st.session_state:
+                st.error(st.session_state["demo_error"])
 
-    st.markdown('<div class="sb-step">2 · Match</div>', unsafe_allow_html=True)
-    if st.button("Find matching jobs", type="primary", use_container_width=True):
-        try:
-            text = read_cv(uploaded) if uploaded else cv_text
-        except ValueError as e:  # scanned or encrypted PDF, etc.
-            st.error(str(e))
-            st.stop()
-        if not text.strip():
-            st.warning("Please upload or paste a CV.")
-            st.stop()
-        try:
-            with st.spinner("Ranking jobs and writing explanations..."):
-                usage_before = read_usage()
-                st.session_state["result"] = get_pipeline().match(text, method=method)
-                st.session_state["usage"] = usage_delta(usage_before, read_usage())
-                st.session_state["used_method"] = method
-        except NotImplementedError:
-            st.session_state.pop("result", None)
-            st.error(f"'{method_label(method)}' is not implemented yet. Pick another method.")
+            cv_text = st.text_area("...or paste your CV text", height=220, key="cv_text")
+            text, upload_error = cv_text, None
+            if cv_text.strip():
+                words = word_count(cv_text)
+                st.caption(f"{words:,} words · {len(cv_text):,} characters")
 
-with right:
-    st.markdown('<div class="sb-step">3 · Your best matches</div>', unsafe_allow_html=True)
-    result = st.session_state.get("result")
-    if not result:
-        st.markdown(
-            '<div class="sb-empty">📄<br><br>Upload or paste a CV and press '
-            "<b>Find matching jobs</b>.<br>Your top matches will appear here.</div>",
-            unsafe_allow_html=True,
-        )
-    else:
-        matches = result.matches
-        n_matched = sum(len((j.get("explanation") or {}).get("matched") or []) for j in matches)
-        total = sum(result.timings.values()) if result.timings else None
-        m1, m2, m3 = st.columns(3)
-        m1.metric("Matches", len(matches))
-        m2.metric("Skills matched", n_matched)
-        m3.metric("Time", f"{total:.1f} s" if total is not None else "–")
-        st.caption(f"Method: {method_label(st.session_state['used_method'])}")
+        st.markdown('<div class="sb-step">2 · Match</div>', unsafe_allow_html=True)
+        clicked = st.button("Find matching jobs", type="primary", use_container_width=True,
+                            disabled=bool(upload_error))
+        if clicked:
+            if not text.strip():
+                st.warning("Please upload or paste a CV.")
+            else:
+                try:
+                    with st.spinner("Ranking jobs and writing explanations..."):
+                        usage_before = read_usage()
+                        st.session_state["result"] = get_pipeline().match(text, method=method)
+                        st.session_state["usage"] = usage_delta(usage_before, read_usage())
+                        st.session_state["used_method"] = method
+                except NotImplementedError:
+                    st.session_state.pop("result", None)
+                    st.error(f"'{method_label(method)}' is not implemented yet. Pick another method.")
 
-        if result.fallbacks:
-            st.warning(
-                "Some modules are using fallbacks, so these results may not reflect the full pipeline:\n\n"
-                + "\n".join(f"- {f}" for f in result.fallbacks)
+    with right:
+        st.markdown('<div class="sb-step">3 · Your best matches</div>', unsafe_allow_html=True)
+        result = st.session_state.get("result")
+        if not result:
+            st.markdown(
+                '<div class="sb-empty">📄<br><br>Upload or paste a CV and press '
+                "<b>Find matching jobs</b>.<br>Your top matches will appear here.</div>",
+                unsafe_allow_html=True,
             )
-        if not matches:
-            st.info("No matching jobs found for this CV.")
+        else:
+            matches = result.matches
+            n_matched = sum(len((j.get("explanation") or {}).get("matched") or []) for j in matches)
+            total = sum(result.timings.values()) if result.timings else None
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Matches", len(matches))
+            m2.metric("Skills matched", n_matched)
+            m3.metric("Time", f"{total:.1f} s" if total is not None else "–")
+            st.caption(f"Method: {method_label(st.session_state['used_method'])}")
 
-        scores = [j["score"] for j in matches if isinstance(j.get("score"), (int, float))]
-        fits = relative_fit(scores) if len(scores) == len(matches) else [1.0] * len(matches)
-        for rank, (job, fit) in enumerate(zip(matches, fits), start=1):
-            render_match(rank, job, fit)
+            if result.fallbacks:
+                st.warning(
+                    "Some modules are using fallbacks, so these results may not reflect the full pipeline:\n\n"
+                    + "\n".join(f"- {f}" for f in result.fallbacks)
+                )
+            if not matches:
+                st.info("No matching jobs found for this CV.")
 
-        st.caption(" · ".join(f"{k} {v*1000:.0f} ms" for k, v in result.timings.items()))
-        usage = usage_text(st.session_state.get("usage", {}))
-        if usage:
-            st.caption(usage)
+            scores = [j["score"] for j in matches if isinstance(j.get("score"), (int, float))]
+            fits = relative_fit(scores) if len(scores) == len(matches) else [1.0] * len(matches)
+            for rank, (job, fit) in enumerate(zip(matches, fits), start=1):
+                render_match(rank, job, fit)
 
-show_evaluation()
+            st.caption(" · ".join(f"{k} {v*1000:.0f} ms" for k, v in result.timings.items()))
+            usage = usage_text(st.session_state.get("usage", {}))
+            if usage:
+                st.caption(usage)
+
+with tab_eval:
+    st.subheader("How the methods compare")
+    st.caption("All methods are run on the same gold test set by evaluate.py.")
+    show_evaluation()
+
+with tab_about:
+    st.subheader("How SkillBridge works")
+    st.markdown(
+        """
+1. **Read the CV**: text is extracted from the PDF, DOCX or text file and cleaned.
+2. **Retrieve candidates**: BM25 (keywords) and dense embeddings (meaning, FAISS) each
+   rank all jobs; the hybrid search keeps the top 20.
+3. **Rerank**: a cross-encoder reads the CV and each candidate together and scores the fit.
+   The default method fuses the BM25, dense and reranker rankings with RRF.
+4. **Explain**: an LLM compares the CV with each of the top 5 jobs and lists the
+   matched and missing skills.
+
+Pick another method in the sidebar to compare it with the TF-IDF and BM25 baselines.
+"""
+    )
