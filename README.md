@@ -15,7 +15,7 @@ A student uploads a CV; SkillBridge ranks job postings by fit and explains each 
 6. **Result screen**: ranked jobs with explanation cards
 
 Methods compared on the same test set: TF-IDF, BM25, dense, hybrid, hybrid + reranker, hybrid_fused (default)
-(Recall@5, Recall@10, MRR, latency, cost).
+(Hit@5, Hit@10, Recall@5, Recall@10, MRR@10, latency, cost per query).
 
 ## Setup
 
@@ -25,13 +25,35 @@ Requires Python 3.11+.
 python -m venv .venv
 # Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # then put your own API key in .env
+cp .env.example .env   # Windows cmd: copy .env.example .env
 ```
+
+Put your own Gemini API key in `.env` as `GEMINI_API_KEY=...` (create one at
+[Google AI Studio](https://aistudio.google.com/apikey); a Gemini app subscription is not an API key).
+Without a key the app still runs and ranks jobs; the explanations stay empty.
+
+The first run downloads the models (all-MiniLM-L6-v2, BAAI/bge-reranker-base) and the datasets
+from the Hugging Face Hub, about 1.5 GB, once; later runs use the local cache.
 
 ## Run
 
 ```bash
 streamlit run app.py
+```
+
+## Reproduce the results
+
+All numbers in the report come from these commands. `results/README.md` lists every result
+file with the commit and device of its run. The quality metrics reproduce exactly on other
+machines; latency depends on the device.
+
+```bash
+python -m pytest -q                       # unit tests
+cd src
+python -m skillbridge.pipeline            # quick check: runs all six methods on one sample CV
+python -m skillbridge.data report         # writes data/dataset_report.md (datasets, split, gold review)
+python -m skillbridge.evaluate quality --out ../results_check   # 6 methods x 40 gold CVs
+python -m skillbridge.evaluate cost --price-in 0.25 --price-out 1.5 --out ../results_check   # needs GEMINI_API_KEY
 ```
 
 ## Module contract
@@ -52,9 +74,18 @@ src/skillbridge/
     retrieval.py        embeddings, FAISS index, dense + hybrid search
     rerank.py           cross-encoder reranker
     explain.py          LLM match explanations
-    evaluate.py         Recall@k, MRR, latency, cost
-data/                   local data (not committed)
+    evaluate.py         Hit@k, Recall@k, MRR, latency, cost
+tests/                  unit tests (pytest)
+results/                evaluation outputs (quality, cost, pool bias); see results/README.md
+data/
+    gold/               team gold labels, review key and agreement figures
+    demo/               two fictional demo CVs (PDF and text)
+    dataset_report.md   dataset statistics behind report Section 5
+docs/                   related work and report material (architecture diagram)
+AGENTS.md               file owners, frozen interfaces, branch/PR workflow
 ```
+
+Datasets and models are downloaded from the Hugging Face Hub and are not stored in git.
 
 ## Team
 
@@ -62,7 +93,7 @@ data/                   local data (not committed)
 | --- | --- | --- |
 | Dilara Gültekin | Team Leader / Project Manager | Pipeline integration, repository, README |
 | Arda Kocadoru | Data Engineer | `data.py` |
-| Efe Kunttas | Research & Literature | `baselines.py` |
+| Efe Kunttaş | Research & Literature | `baselines.py` |
 | Recep Kamil Fırat | Model / Retrieval Engineer | `retrieval.py` |
 | Asiye Nur Aslan | AI / LLM Engineer | `rerank.py`, `explain.py` |
 | Efe Muhammed Orhan | Evaluation & Testing | `evaluate.py` |
