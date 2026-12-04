@@ -12,13 +12,13 @@ Dersler: Yöneylem Araştırması, İstatistik, Maliyet Muhasebesi, Veritabanı 
 
 DENEYİM
 Finans Stajyeri, Örnek Holding A.Ş. (Temmuz 2025 - Ağustos 2025)
-- Aylık bütçe-gerçekleşen raporlarını Excel'de (pivot tablo, DÜŞEYARA) hazırladım.
-- Satın alma verisini SQL ile çekip tedarikçi bazında maliyet analizi yaptım.
-- Muhasebe ekibine fatura mutabakatında destek oldum.
+• Aylık bütçe-gerçekleşen raporlarını Excel'de (pivot tablo, DÜŞEYARA) hazırladım.
+• Satın alma verisini SQL ile çekip tedarikçi bazında maliyet analizi yaptım.
+• Muhasebe ekibine fatura mutabakatında destek oldum.
 
 PROJELER
-- Depo yerleşim optimizasyonu: Python ve doğrusal programlama ile toplama süresini %12 azalttım.
-- Talep tahmini: Kafe satış verisi üzerinde zaman serisi modeli (ARIMA) kurdum.
+• Depo yerleşim optimizasyonu: Python ve doğrusal programlama ile toplama süresini %12 azalttım.
+• Talep tahmini: Kafe satış verisi üzerinde zaman serisi modeli (ARIMA) kurdum.
 
 YETKİNLİKLER
 Excel (ileri), SQL, Python (temel), Power BI, SAP (temel), iş süreci modelleme, raporlama
