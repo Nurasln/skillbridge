@@ -33,7 +33,7 @@ Put your own Gemini API key in `.env` as `GEMINI_API_KEY=...` (create one at
 Without a key the app still runs and ranks jobs; the explanations stay empty.
 
 The first run downloads the models (all-MiniLM-L6-v2, BAAI/bge-reranker-base) and the datasets
-from the Hugging Face Hub, about 1.5 GB, once; later runs use the local cache.
+from the Hugging Face Hub, about 1.3 GB, once; later runs use the local cache.
 
 ## Run
 
@@ -51,9 +51,10 @@ machines; latency depends on the device.
 python -m pytest -q                       # unit tests
 cd src
 python -m skillbridge.pipeline            # quick check: runs all six methods on one sample CV
-python -m skillbridge.data report         # writes data/dataset_report.md (datasets, split, gold review)
+python -m skillbridge.data report         # writes data/dataset_report.md (datasets, split, gold review, short CV)
 python -m skillbridge.evaluate quality --out ../results_check   # 6 methods x 40 gold CVs
 python -m skillbridge.evaluate cost --price-in 0.25 --price-out 1.5 --out ../results_check   # needs GEMINI_API_KEY
+python -m skillbridge.data gold --sheet <filled workbook>   # data/gold/agreement.md; needs the team's filled review workbook (not in git)
 ```
 
 ## Module contract
@@ -79,7 +80,7 @@ tests/                  unit tests (pytest)
 results/                evaluation outputs (quality, cost, pool bias); see results/README.md
 data/
     gold/               team gold labels, review key and agreement figures
-    demo/               two fictional demo CVs (PDF and text)
+    demo/               two fictional demo CVs (PDF, DOCX and text)
     dataset_report.md   dataset statistics behind report Section 5
 docs/                   related work and report material (architecture diagram)
 AGENTS.md               file owners, frozen interfaces, branch/PR workflow
@@ -106,4 +107,4 @@ Datasets and models are downloaded from the Hugging Face Hub and are not stored 
 
 - Never commit API keys: keep them in `.env` (already in `.gitignore`).
 - No model weights or large data files in git; link to Hugging Face Hub instead.
-- Every number in the report must come from our own runs (`evaluate.py`).
+- Every number in the report must come from our own runs (`results/`, `data/dataset_report.md`, `data/gold/agreement.md`).

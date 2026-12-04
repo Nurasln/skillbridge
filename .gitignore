@@ -35,3 +35,6 @@ data/demo/*
 !data/dataset_report.md
 # pairs and sources the gold workbook was built from (recomputing them now gives a different pool)
 !data/gold/review_key.csv
+
+# local re-runs of the evaluation (README "Reproduce the results")
+results_check/
