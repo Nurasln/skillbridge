@@ -21,7 +21,7 @@
 
   <rect x="71" y="184" width="848" height="98" rx="10" class="box"/>
   <text x="99" y="226" class="h">Streamlit interface · app.py</text>
-  <text x="99" y="256" class="d">CV uploaded as PDF or text, or pasted; shows the top 5 with explanations</text>
+  <text x="99" y="256" class="d">CV uploaded as PDF, DOCX or text, or pasted; shows the top 5 with explanations</text>
 
   <path d="M530 282 V406" class="ln" marker-end="url(#g)"/>
   <text x="545" y="318" class="d">CV text</text>
@@ -33,7 +33,7 @@
 
   <rect x="99" y="410" width="495" height="127" rx="10" class="box"/>
   <text x="127" y="453" class="h">CV reading and cleaning · data.py</text>
-  <text x="127" y="482" class="d">Text from PDF or plain text</text>
+  <text x="127" y="482" class="d">Text from PDF, DOCX or plain text</text>
   <text x="127" y="510" class="d">E-mail, URL and phone masked</text>
 
   <rect x="623" y="410" width="267" height="184" rx="10" class="box"/>

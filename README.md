@@ -7,7 +7,7 @@ A student uploads a CV; SkillBridge ranks job postings by fit and explains each 
 
 ## Pipeline
 
-1. **CV upload** (Streamlit, PDF or text)
+1. **CV upload** (Streamlit, PDF, DOCX or text)
 2. **Text extraction and cleaning**
 3. **Candidate retrieval**: BM25 + dense embeddings (FAISS), top 20
 4. **Cross-encoder reranker + rank fusion**: the reranker scores the 20 candidates, then RRF merges the BM25, dense and reranker rankings → top 5 (default method `hybrid_fused`)
