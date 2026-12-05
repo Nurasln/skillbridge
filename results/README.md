@@ -25,6 +25,7 @@ All numbers in the report come from the files in this folder, produced by
 | `quality_v1.*` | `3facf34` (before #21–#24) | First run, 5 methods. Recall@k added later by `evaluate rescore` from the saved per-CV rankings, without re-running; Hit@k, MRR and latency are exactly as measured then |
 | `cost.json` | `53eb4f2` (#28 merged, default `hybrid_fused`) | `hybrid_fused` (default), 10 gold CVs x 5 explanations, gemini-3.1-flash-lite, 20 s pause between CVs, Apple M4 / `mps`, run 3 Dec 2026. Replaces the earlier `3facf34` / `hybrid_rerank` run (in git history) |
 | `pool_bias.*` | `53eb4f2` | Unjudged@5/10 per method, computed by `evaluate pool` from `quality_per_cv.csv` and the gold labels; nothing re-run |
+| `reranker_dev.*` | `8f1a50f` (first reranker, before #21–#24) | Reranker model choice on the **dev** split (184 CVs, original labels), not the gold set: hybrid top 20 vs ms-marco-MiniLM-L-6-v2 and bge-reranker-base, max_length 512; RTX 4060 Laptop GPU, run 5 Dec 2026 by `scripts/reranker_dev_check.py`, same numbers as the 26 Nov run in PR #6. bge-reranker-v2-m3 rows not reproduced (see the file's notes) |
 
 `*_per_cv.csv` files hold every CV's top 10 and the rank of its first Good Fit job; use them for failure examples.
 
