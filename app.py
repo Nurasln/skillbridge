@@ -542,7 +542,7 @@ with tab_match:
             n_matched = sum(len((j.get("explanation") or {}).get("matched") or []) for j in matches)
             total = total_time(result.timings)
             m1, m2, m3 = st.columns(3)
-            m1.metric("Matches", len(matches))
+            m1.metric("Top postings", len(matches))
             m2.metric("Skills matched", n_matched)
             m3.metric("Time", f"{total:.1f} s" if total is not None else "–")
             st.caption(f"Method: {method_label(st.session_state['used_method'])}")
