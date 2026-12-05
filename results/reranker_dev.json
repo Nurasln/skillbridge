@@ -1,0 +1,39 @@
+{
+  "run_at_utc": "2026-12-05T12:11:29+00:00",
+  "code_commit": "8f1a50f",
+  "device": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "python": "3.12.13",
+    "torch": "2.14.1+cu130",
+    "torch_device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "split": "dev (original dataset labels)",
+  "n_cvs": 184,
+  "pool": 71,
+  "retrieve_k": 20,
+  "hybrid": {
+    "hit@5": 0.332,
+    "hit@10": 0.505,
+    "mrr": 0.232
+  },
+  "rerankers": [
+    {
+      "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "max_length": 512,
+      "hit@5": 0.272,
+      "hit@10": 0.522,
+      "mrr": 0.18,
+      "rerank_s_per_cv": 0.092
+    },
+    {
+      "model": "BAAI/bge-reranker-base",
+      "max_length": 512,
+      "hit@5": 0.38,
+      "hit@10": 0.565,
+      "mrr": 0.224,
+      "rerank_s_per_cv": 0.336
+    }
+  ]
+}
